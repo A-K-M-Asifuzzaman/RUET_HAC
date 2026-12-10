@@ -1,23 +1,21 @@
-# P02 handoff
+# P04 handoff
 
-The production spoken-rule compiler is `app/translator.py:RuleCompiler`, the default in `app.main.create_app()`. P01 interfaces are unchanged. `Compiler` injection still works for deterministic tests, and `UnavailableCompiler` remains for reference only.
+Branch `fix/p04-compiler-hardening` is based on P03 audit commit `9d84ffe789512b72b6f173d0c6f35abd4110f82a`. The production compiler remains `app.translator.RuleCompiler` and is wired into `app.main.create_app()`. The P01 engine and compiler injection contract are intact.
 
-## Status
+## Verified status
 
-- Night 0 passes all graded fields both through ASGI (`NIGHT_WATCH_REPLAY_NIGHT0=1 python -m pytest -q tests/test_night0.py`) and against a live single-worker Uvicorn over TCP.
-- The three Night 0 texts compile to exactly the authoritative AST of Rule Language §1.7.
-- The full suite has 74 passed, 1 skipped, and 287 subtests. That includes 124 gold conditions in 2 outcome templates, 55 held-out paraphrases (round 1 first run 34/35, round 2 first run 20/20), and production HTTP tests.
-- Compilation is deterministic and local, with sub-millisecond median per rule and a 53 ms worst case on adversarial 20,000-character input. There are no external calls or credentials, and no LLM fallback.
+- Frozen audit corpus: 249/249 exact AST, 249/249 semantic, zero compilation failures. SHA-256 remained `be3a97b4777a11fcc99fdb20b32afd6915d059ef74ef87b042366a20ea2bac45`.
+- Original suite: 74 passed and 287 passing subtests. Official Night 0 replay: 2 passed, all graded fields matched. Independent audit: 287 passed, including all 6 targeted compiler probes, 21 security cases, and 11 banking and concurrency cases.
+- Fresh suite: 50 spoken cases passed plus two subprocess-isolated security regressions. Combined run with both opt-ins: 414 passed and 287 passing subtests.
+- Live final run: 30-request burst p95 23.90 ms, 20 concurrent rulesets p95 63.93 ms, 1500 ms gap expired in 1504.29 ms. Zero unexpected responses or timeouts. State was consistent.
+- See [P04 repair evidence](P04_REPAIR.md) for the defect map, full measurements, interpretation, and reproduction commands.
 
-## P01 changes
+## Next verification
 
-Only `app/main.py` changed: the default compiler is now `RuleCompiler`. No P01 defect was found. Conflicting-decision and repeated-reason policies are untouched.
+Check independent phrasings for historical filter scope and explicit grouping, nested lists under negation, and outcome placement with quoted literals. Check the eventual hosting target for cold start, proxy timeout, single-worker operation, and replay after completed sessions. Prefer direct organizer clarification if available for conflicting decisions, repeated reasons, and MFS cash-out device IDs. The current semantics are recorded in [SPEC](SPEC.md).
 
-## Suggested independent verification
+Use Python 3.11 or later, install `requirements.txt`, and run one worker and one replica.
 
-1. Write paraphrases of every keyword in other wording and compare the ASTs with `translate()`.
-2. Probe `in`/`not_in` lists of enum words, nested `not` over counted lists, and outcome-in-the-middle sentences.
-3. Feed texts where a feature description contains comparison-like constants, such as `dev_big_60m` and `small_card_10m`.
-4. Run a multi-night load test through Uvicorn with bursts of 30 concurrent compilations.
-
-See the README sections on the compiler, evidence, and limitations.
+```sh
+python -m uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 1
+```

@@ -21,10 +21,17 @@ curl -fsS http://127.0.0.1:8000/health
 
 Run one worker and one replica. Each worker has its own in-memory session state, which is lost on restart. `POST /decide` accepts every event type.
 
+For hosting, install `requirements.txt` and use the platform's `PORT` when supplied.
+
+```sh
+python -m uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 1
+```
+
 ## Verification
 
 ```sh
 python -m pytest -q
+python -m pytest -q tests/audit
 ```
 
 The Night 0 replay sends HTTP requests through ASGI with the production compiler and uses the practice file's concurrent wave order. Place the organizer's JSON at `Night_Watch_Night_0.json` or set `NIGHT_WATCH_NIGHT0_PATH`. Run the replay with the following command.
@@ -39,13 +46,13 @@ Set `NIGHT_WATCH_ASGI_APP=module:app` if the compiler is wired into a separate A
 
 `main` handles HTTP and `validation` projects the wire fields. `session` sequences each night and caches replies. `ledger` applies banking effects, `features` reads the current event and history, and `rules` evaluates the typed AST. The compiler boundary and failure behavior live in `compiler`. `translator` is the production spoken-rule compiler, wired as the default in `app.main.create_app()`, so a plain `uvicorn app.main:app` runs it. Tests can still inject a `Compiler`.
 
-### Production rule compiler (P02)
+### Production rule compiler
 
-`app/translator.py` is deterministic, local, and dependency-free. Rule text is treated as untrusted data. It is matched only by fixed regular expressions and grounded against a closed registry. Nothing in it is evaluated or executed.
+`app/translator.py` is deterministic, local, and dependency-free. Rule text is treated as untrusted data. The compiler parses it with token scanners and fixed patterns, then grounds descriptions against a closed registry. Nothing in it is evaluated or executed.
 
 1. **Lexical.** Double-quoted literals (straight or curly) are replaced by placeholders before any other processing. Their case, spacing, Bangla, and empty strings are kept exactly. Grammar outside quotes is NFC-normalized and lower-cased, and apostrophes and dashes are unified. Text containing the reserved placeholder brackets outside quotes is rejected.
 2. **Outcome.** The decision verb, one reason phrase, the freeze phrase, and exactly one stop or continue phrase are found outside literals and removed. This works for outcome-first, outcome-last, and multi-sentence rules. If a grammar word such as "all hold:" repeats a decision verb, the verb that takes an object ("hold it") wins.
-3. **Condition isolation.** Intro and outro filler such as "if", "when", "then", and "Once that matches" is stripped.
+3. **Condition isolation.** Intro and outro filler such as "if", "when", "then", and "Once that matches" is stripped. A suffix scan handles trailing connectors without regex backtracking.
 4. **Protection.** Parentheses, "X or more" and "or less" wording, "missing or null", age bands, value lists ("is one of", "is none of", "contains any of these, ignoring case"), the empty-list and empty-group phrases, and event-type enumerations ("transfers, MFS cash-outs, card payments or bill payments") become tokens. Conjunctions inside them can never split a condition.
 5. **Grouping.** A recursive-descent parser handles "both … and …", "either … or …", "all of these:", "any one of these:", counted lists ("three things come together: …"), and "it is not the case that …". It also handles nesting and top-level and/or lists, never mixing "and" with "or" in one list.
 6. **Leaves.** Each leaf separates its comparison from its fact description. The comparison covers `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `not_in`, `contains_any`, and `is_missing`, with typed values: "the number 1", "the string \"7000\"", true, false, null, large and negative integers. Filter constants inside a feature description, such as "of at least 10000 Taka each" or "of 100 Taka or less", are not taken as thresholds. The description is grounded by aggregation, event types, window, filter, field, inclusion of the current event, and group key against all 49 features. It is also checked against ordered patterns for the 8 built-ins and 36 event fields, including enum words such as "sent by RTGS", "elderly", "aged 60 or more", and "online".
@@ -54,7 +61,7 @@ Set `NIGHT_WATCH_ASGI_APP=module:app` if the compiler is wired into a separate A
 
 Runtime needs only Python 3.11 or later and `requirements.txt`. There are no model downloads, network calls, or API keys. No LLM fallback is implemented, because no authorized runtime provider credentials exist. The compiler never contacts external services.
 
-### Evidence (December 10, 2026, local)
+### P02 evidence (December 10, 2026, local)
 
 | Check | Result |
 | --- | --- |
@@ -67,12 +74,16 @@ Runtime needs only Python 3.11 or later and `requirements.txt`. There are no mod
 | Compile latency | Night 0 R-1 cold 5.0 ms including first regex warm-up. R-2 cold 1.6 ms, cached 0.12 ms. Per rule cold: median 0.21 ms, p95 0.55 ms. A 30-rule ruleset compiles in 8.7 ms cold, and 20 of them concurrently in 8.4 ms. Evaluation with 500 history events takes 0.77 ms |
 | Adversarial input | 308 random and pathological texts up to 20,000 characters. Worst case was 53 ms after quadratic lookaheads were anchored (it was 11.4 s before). Only `CompilationError` was raised |
 
+### P04 verification
+
+The unchanged P03 audit passed all 287 tests. The frozen corpus scored 249/249 exact and semantic, with zero compilation failures. The official Night 0 replay and 50 additional spoken cases passed. See [P04 repair evidence](docs/P04_REPAIR.md) for isolated security measurements, live latency, and verification commands.
+
 ### Limitations
 
 - The parser covers the conventions of Rule Language §1.7 and the paraphrases above. It cannot guarantee every hidden wording. A phrase it cannot structure fails the ruleset with a 422 rather than guessing. Pronoun-only references such as "it happened 30 minutes ago" with no event named are not resolved.
 - A description that matches no keyword at all becomes an `undefined.*` fact that reads as missing, per the rule language. If the description actually meant a supported fact in wording the registry lacks, that leaf is wrong but the rest of the ruleset still applies.
 - `undefined.*` facts are not listed in `facts`, which follows P01's output policy for recognized keywords only.
-- If a feature description says nothing about the current event, the parser assumes it is excluded. This only matters to choose between `f.out_sum_30m` and `f.out_sum_30m_inc`, or between `f.payers_60m` and `f.senders_to_cp_60m`.
+- If a feature description says nothing about the current event, the parser assumes it is excluded. Features that include the current event require that inclusion to be stated. Explicit grouping keys and inclusion must agree with the feature definition.
 - If text falls into two condition fragments on either side of the outcome, the fragments are combined with `all`.
 
-AI tools used include OpenAI Codex for P01 specification analysis, implementation, and tests. Claude Code (Anthropic) was used for P02 compiler design, implementation, test authoring, and verification. Gold and held-out ASTs were written by hand from the keyword table, not generated by the compiler.
+AI tools used include OpenAI Codex for P01 and P04 specification analysis, implementation, and tests. Claude Code (Anthropic) was used for P02 compiler design, implementation, test authoring, and verification. Gold and held-out ASTs were written by hand from the keyword table, not generated by the compiler.
