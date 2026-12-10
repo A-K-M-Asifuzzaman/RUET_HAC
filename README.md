@@ -84,6 +84,10 @@ P03 scored 249/249 and P05 scored 90/90 for exact AST and semantic equivalence, 
 
 Use one worker and one replica with public HTTPS. Keep the service awake throughout evaluation and avoid restarts because session state is process-local. The runtime requires no external credentials. The verified path installs `requirements.txt` and uses the hosting command above.
 
+### P06.2 precision repair
+
+This repair fixed three audit findings. Monetary totals over transaction history now map to sum features, both when the compared value is in Taka and when the rule says "totaling" or "totalled". A salary-related description maps to `event.source` only when it names the salary's source or payer; other salary measures become undefined facts. With all audit gates enabled, 577 tests and 287 subtests passed with none skipped. P03 scored 249/249, P05 90/90 and the P06.1 fresh cases 40/40, for both exact AST and semantic accuracy. Both frozen corpus checksums are unchanged. One gap remains: an amount compared with a word-first comparison, such as "more than 20000 Taka in earlier transfers or MFS cash-outs", can still ground to an undefined count.
+
 ### Limitations
 
 - The parser covers the conventions of Rule Language §1.7 and the paraphrases above. It cannot guarantee every hidden wording. A phrase it cannot structure fails the ruleset with a 422 rather than guessing. Pronoun-only references such as "it happened 30 minutes ago" with no event named are not resolved.
