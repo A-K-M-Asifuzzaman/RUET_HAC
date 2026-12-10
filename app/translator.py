@@ -18,7 +18,7 @@ from .models import (
     All, AnyOf, Compare, CompiledRuleset, Condition, Not, Outcome, Rule, SpokenRuleset, Value,
 )
 
-COMPILER_VERSION = "p06.2"
+COMPILER_VERSION = "p06.2.1"
 OPEN, CLOSE = "⟦", "⟧"  # ⟦ ⟧ placeholder brackets; rejected in raw text outside quotes
 
 
@@ -578,7 +578,7 @@ REL_PRE = re.compile(
     r"\b(?P<w>at least|no less than|not less than|no fewer than|not fewer than|a minimum of|minimum of"
     r"|at most|no more than|not more than|no greater than|not greater than|a maximum of|maximum of"
     r"|more than|greater than|higher than|larger than|bigger than|exceeds|exceeding"
-    r"|less than|fewer than|lower than|smaller than)\s+(?:the number\s+)?" + rf"(?P<num>{NUM})(?: taka\b)?"
+    r"|less than|fewer than|lower than|smaller than)\s+(?:the number\s+)?" + rf"(?P<num>{NUM})(?P<unit> taka\b)?"
 )
 PRE_OPS = {
     "at least": "gte", "no less than": "gte", "not less than": "gte", "no fewer than": "gte",
@@ -650,7 +650,7 @@ def comparisons(text: str, store: Store) -> list[Match]:
         op = "gte" if m.group("w") in UP else "lte"
         add(Match(op, int(m.group("num")), m.start(), m.end(), m.group("unit")))
     for m in REL_PRE.finditer(text):
-        add(Match(PRE_OPS[m.group("w")], int(m.group("num")), m.start(), m.end()))
+        add(Match(PRE_OPS[m.group("w")], int(m.group("num")), m.start(), m.end(), m.group("unit") or ""))
     for m in EQUALITY.finditer(text):
         word = m.group("w")
         op = "neq" if any(neg in word for neg in ("not", "other", "different", "n't")) else "eq"
