@@ -1,0 +1,1225 @@
+{
+  "total": 249,
+  "exact_pass": 227,
+  "semantic_pass": 228,
+  "compile_errors": 7,
+  "sem_equiv_non_exact_count": 1,
+  "sem_equiv_non_exact": [
+    {
+      "id": "OP-19",
+      "category": "operators",
+      "text": "If the payee's first-seen date is null, hold it for the analysts as an account takeover, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "event.counterparty.first_seen",
+          "op": "eq",
+          "value": null
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "event.counterparty.account_id",
+          "op": "eq",
+          "value": null
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": false
+        },
+        "stop": false
+      }
+    }
+  ],
+  "misclassified_supported_as_undefined": [
+    {
+      "id": "EF-04",
+      "category": "event_fields",
+      "text": "Hold it for the analysts as a social engineering scam if the customer is \"C-409\", and keep checking the rest.",
+      "expected_facts": [
+        "event.customer.id"
+      ],
+      "actual_facts": [
+        "undefined.the_customer"
+      ],
+      "unknown_emitted": [
+        "undefined.the_customer"
+      ]
+    },
+    {
+      "id": "FT-39",
+      "category": "features_sum",
+      "text": "If the total amount of earlier transfers of the same account to payees with no first-seen date in the 90 minutes before this event is 100000 Taka or more, decline it as a social engineering scam, and don't check any further rules.",
+      "expected_facts": [
+        "f.out_new_sum_90m"
+      ],
+      "actual_facts": [
+        "undefined.sum_transfer_all_90m"
+      ],
+      "unknown_emitted": [
+        "undefined.sum_transfer_all_90m"
+      ]
+    },
+    {
+      "id": "OP-17",
+      "category": "operators",
+      "text": "If the customer's latest SIM swap time in minutes is missing or null, approve it with no fraud reason, and keep checking the rest.",
+      "expected_facts": [
+        "f.mins_since_sim_swap"
+      ],
+      "actual_facts": [
+        "undefined.the_customer_s_latest_sim_swap_time_in_minutes"
+      ],
+      "unknown_emitted": [
+        "undefined.the_customer_s_latest_sim_swap_time_in_minutes"
+      ]
+    },
+    {
+      "id": "MP-13",
+      "category": "multi_clause",
+      "text": "If the event is a transfer, and the payee's bank is none of these: \"Byte City Bank\", \"Sonali Bank\", and the total amount of earlier transfers of the same account to payees with no first-seen date in the 90 minutes before this event is 60000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest.",
+      "expected_facts": [
+        "event.counterparty.bank",
+        "event.type",
+        "f.out_new_sum_90m"
+      ],
+      "actual_facts": [
+        "event.counterparty.bank",
+        "event.type",
+        "undefined.sum_transfer_all_90m"
+      ],
+      "unknown_emitted": [
+        "undefined.sum_transfer_all_90m"
+      ]
+    }
+  ],
+  "hallucinated_known_for_undefined": [
+    {
+      "id": "SG-07",
+      "category": "unsupported_window",
+      "text": "If the total amount of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 60 minutes before this event, including this event, is 50000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest.",
+      "known_emitted": [
+        "f.out_sum_60m"
+      ]
+    },
+    {
+      "id": "SG-18",
+      "category": "undefined_fact",
+      "text": "If the merchant's fraud rating is more than 7, decline it as card testing, and don't check any further rules.",
+      "known_emitted": [
+        "event.merchant.id"
+      ]
+    }
+  ],
+  "by_category": {
+    "builtin_facts": {
+      "total": 9,
+      "exact": 7,
+      "semantic": 7
+    },
+    "event_fields": {
+      "total": 36,
+      "exact": 34,
+      "semantic": 34
+    },
+    "events_enums": {
+      "total": 24,
+      "exact": 22,
+      "semantic": 22
+    },
+    "features_card": {
+      "total": 4,
+      "exact": 4,
+      "semantic": 4
+    },
+    "features_card_filter": {
+      "total": 1,
+      "exact": 1,
+      "semantic": 1
+    },
+    "features_card_max": {
+      "total": 2,
+      "exact": 2,
+      "semantic": 2
+    },
+    "features_count": {
+      "total": 1,
+      "exact": 1,
+      "semantic": 1
+    },
+    "features_customer_vs_account": {
+      "total": 2,
+      "exact": 2,
+      "semantic": 2
+    },
+    "features_device": {
+      "total": 1,
+      "exact": 1,
+      "semantic": 1
+    },
+    "features_device_distinct": {
+      "total": 1,
+      "exact": 1,
+      "semantic": 1
+    },
+    "features_device_filter": {
+      "total": 1,
+      "exact": 1,
+      "semantic": 1
+    },
+    "features_distinct": {
+      "total": 2,
+      "exact": 2,
+      "semantic": 2
+    },
+    "features_failed_logins": {
+      "total": 5,
+      "exact": 5,
+      "semantic": 5
+    },
+    "features_last": {
+      "total": 4,
+      "exact": 4,
+      "semantic": 4
+    },
+    "features_max": {
+      "total": 2,
+      "exact": 2,
+      "semantic": 2
+    },
+    "features_mins_since": {
+      "total": 6,
+      "exact": 6,
+      "semantic": 6
+    },
+    "features_out_count": {
+      "total": 6,
+      "exact": 6,
+      "semantic": 6
+    },
+    "features_out_sum": {
+      "total": 4,
+      "exact": 4,
+      "semantic": 4
+    },
+    "features_out_sum_inc": {
+      "total": 1,
+      "exact": 1,
+      "semantic": 1
+    },
+    "features_payee_exc": {
+      "total": 1,
+      "exact": 1,
+      "semantic": 1
+    },
+    "features_payee_inc": {
+      "total": 3,
+      "exact": 3,
+      "semantic": 3
+    },
+    "features_sum": {
+      "total": 2,
+      "exact": 1,
+      "semantic": 1
+    },
+    "grouping": {
+      "total": 18,
+      "exact": 15,
+      "semantic": 15
+    },
+    "multi_clause": {
+      "total": 28,
+      "exact": 25,
+      "semantic": 25
+    },
+    "numeric_parsing": {
+      "total": 23,
+      "exact": 19,
+      "semantic": 19
+    },
+    "operators": {
+      "total": 20,
+      "exact": 18,
+      "semantic": 19
+    },
+    "outcomes": {
+      "total": 12,
+      "exact": 12,
+      "semantic": 12
+    },
+    "semantic_contrast": {
+      "total": 11,
+      "exact": 10,
+      "semantic": 10
+    },
+    "undefined_fact": {
+      "total": 8,
+      "exact": 7,
+      "semantic": 7
+    },
+    "unsupported_window": {
+      "total": 11,
+      "exact": 10,
+      "semantic": 10
+    }
+  },
+  "by_op": {
+    "<empty_group>": {
+      "total": 2,
+      "semantic": 2
+    },
+    "contains_any": {
+      "total": 12,
+      "semantic": 12
+    },
+    "eq": {
+      "total": 97,
+      "semantic": 83
+    },
+    "gt": {
+      "total": 13,
+      "semantic": 11
+    },
+    "gte": {
+      "total": 104,
+      "semantic": 96
+    },
+    "in": {
+      "total": 11,
+      "semantic": 10
+    },
+    "is_missing": {
+      "total": 7,
+      "semantic": 6
+    },
+    "lt": {
+      "total": 6,
+      "semantic": 6
+    },
+    "lte": {
+      "total": 37,
+      "semantic": 34
+    },
+    "neq": {
+      "total": 4,
+      "semantic": 3
+    },
+    "not_in": {
+      "total": 6,
+      "semantic": 5
+    }
+  },
+  "by_family": {
+    "builtin_fact": {
+      "total": 32,
+      "semantic": 26
+    },
+    "empty_group": {
+      "total": 2,
+      "semantic": 2
+    },
+    "event_field": {
+      "total": 125,
+      "semantic": 113
+    },
+    "feature": {
+      "total": 97,
+      "semantic": 89
+    },
+    "undefined_fact": {
+      "total": 19,
+      "semantic": 17
+    }
+  },
+  "failures": [
+    {
+      "id": "EF-04",
+      "category": "event_fields",
+      "text": "Hold it for the analysts as a social engineering scam if the customer is \"C-409\", and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "event.customer.id",
+          "op": "eq",
+          "value": "C-409"
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "undefined.the_customer",
+          "op": "eq",
+          "value": "C-409"
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "truth mismatch on env={'event.customer.id': 'C-409'}: expected=True, actual=False",
+      "notes": ""
+    },
+    {
+      "id": "EF-10",
+      "category": "event_fields",
+      "text": "If the customer's usual city is \"Sylhet\", approve it with no fraud reason, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "event.customer.home_geo",
+          "op": "eq",
+          "value": "Sylhet"
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "event.geo",
+          "op": "eq",
+          "value": "Sylhet"
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "truth mismatch on env={'event.customer.home_geo': <object object at 0x10099d940>, 'event.geo': 'Sylhet'}: expected=False, actual=True",
+      "notes": ""
+    },
+    {
+      "id": "BI-03",
+      "category": "builtin_facts",
+      "text": "If the event was not made from the customer's home city, hold it for the analysts as an account takeover, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "txn.geo_is_home",
+          "op": "eq",
+          "value": false
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "txn.geo_is_home",
+          "op": "eq",
+          "value": true
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "truth mismatch on env={'txn.geo_is_home': True}: expected=False, actual=True",
+      "notes": "Natural phrasing of txn.geo_is_home == false"
+    },
+    {
+      "id": "BI-04",
+      "category": "builtin_facts",
+      "text": "If the event was made from the customer's usual city, approve it with no fraud reason, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "txn.geo_is_home",
+          "op": "eq",
+          "value": true
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": "CompilationError: No comparison in \"the event was made from the customer's usual city\"",
+      "reason": "CompilationError: No comparison in \"the event was made from the customer's usual city\"",
+      "notes": ""
+    },
+    {
+      "id": "FT-39",
+      "category": "features_sum",
+      "text": "If the total amount of earlier transfers of the same account to payees with no first-seen date in the 90 minutes before this event is 100000 Taka or more, decline it as a social engineering scam, and don't check any further rules.",
+      "expected": {
+        "when": {
+          "fact": "f.out_new_sum_90m",
+          "op": "gte",
+          "value": 100000
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "fact": "undefined.sum_transfer_all_90m",
+          "op": "gte",
+          "value": 100000
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "reason": "echoed facts mismatch: expected=['f.out_new_sum_90m'], actual=[]",
+      "notes": ""
+    },
+    {
+      "id": "SG-07",
+      "category": "unsupported_window",
+      "text": "If the total amount of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 60 minutes before this event, including this event, is 50000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "__UNDEFINED__",
+          "op": "gte",
+          "value": 50000
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "f.out_sum_60m",
+          "op": "gte",
+          "value": 50000
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "echoed facts mismatch: expected=[], actual=['f.out_sum_60m']",
+      "notes": "Inclusive out_sum only exists for 30m (f.out_sum_30m_inc), NOT 60m!"
+    },
+    {
+      "id": "SG-18",
+      "category": "undefined_fact",
+      "text": "If the merchant's fraud rating is more than 7, decline it as card testing, and don't check any further rules.",
+      "expected": {
+        "when": {
+          "fact": "__UNDEFINED__",
+          "op": "gt",
+          "value": 7
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "CARD_TESTING",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "fact": "event.merchant.id",
+          "op": "gt",
+          "value": 7
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "CARD_TESTING",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "reason": "undefined fact mapped to registered keyword(s): ['event.merchant.id']",
+      "notes": ""
+    },
+    {
+      "id": "SG-30",
+      "category": "semantic_contrast",
+      "text": "If the sum of earlier transfers to new payees (first seen is missing or null) from the same account in the 90 minutes before this event is 45000 Taka or more, hold it for the analysts as a social engineering scam, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "f.out_new_sum_90m",
+          "op": "gte",
+          "value": 45000
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "event.counterparty.first_seen",
+          "op": "gte",
+          "value": 45000
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "echoed facts mismatch: expected=['f.out_new_sum_90m'], actual=[]",
+      "notes": ""
+    },
+    {
+      "id": "NP-01",
+      "category": "numeric_parsing",
+      "text": "If the account has made 0 bill payments in the 20 minutes before this one, approve it with no fraud reason, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "f.bills_20m",
+          "op": "eq",
+          "value": 0
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": "CompilationError: No comparison in 'the account has made 0 bill payments in the 20 minutes before this one'",
+      "reason": "CompilationError: No comparison in 'the account has made 0 bill payments in the 20 minutes before this one'",
+      "notes": "Known P02 failure #1 — exact count 0 phrasing"
+    },
+    {
+      "id": "NP-04",
+      "category": "numeric_parsing",
+      "text": "If the amount is 1 Taka, hold it for the analysts as card testing, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "event.amount",
+          "op": "eq",
+          "value": 1
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "CARD_TESTING",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": "CompilationError: No comparison in 'the amount is 1 taka'",
+      "reason": "CompilationError: No comparison in 'the amount is 1 taka'",
+      "notes": ""
+    },
+    {
+      "id": "NP-10",
+      "category": "numeric_parsing",
+      "text": "If the amount is equal to 25000 Taka, hold it for the analysts as a social engineering scam, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "event.amount",
+          "op": "eq",
+          "value": 25000
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": "CompilationError: No comparison in 'the amount is equal to 25000 taka'",
+      "reason": "CompilationError: No comparison in 'the amount is equal to 25000 taka'",
+      "notes": ""
+    },
+    {
+      "id": "NP-11",
+      "category": "numeric_parsing",
+      "text": "If the amount is not equal to 1000 Taka, approve it with no fraud reason, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "event.amount",
+          "op": "neq",
+          "value": 1000
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": "CompilationError: No comparison in 'the amount is not equal to 1000 taka'",
+      "reason": "CompilationError: No comparison in 'the amount is not equal to 1000 taka'",
+      "notes": ""
+    },
+    {
+      "id": "LG-11",
+      "category": "grouping",
+      "text": "Decline it as an account takeover and freeze the account when all of these hold: the customer's SIM was swapped 60 minutes ago or less, any one of these holds: both the event was not made from the customer's home city and the amount is 20000 Taka or more, or it is not the case that the payee was first paid more than 30 days ago. Once that matches, don't check any further rules.",
+      "expected": {
+        "when": {
+          "all": [
+            {
+              "fact": "f.mins_since_sim_swap",
+              "op": "lte",
+              "value": 60
+            },
+            {
+              "any": [
+                {
+                  "all": [
+                    {
+                      "fact": "txn.geo_is_home",
+                      "op": "eq",
+                      "value": false
+                    },
+                    {
+                      "fact": "event.amount",
+                      "op": "gte",
+                      "value": 20000
+                    }
+                  ]
+                },
+                {
+                  "not": {
+                    "fact": "counterparty.first_seen_days",
+                    "op": "gt",
+                    "value": 30
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": true
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "all": [
+            {
+              "fact": "f.mins_since_sim_swap",
+              "op": "lte",
+              "value": 60
+            },
+            {
+              "any": [
+                {
+                  "all": [
+                    {
+                      "fact": "txn.geo_is_home",
+                      "op": "eq",
+                      "value": true
+                    },
+                    {
+                      "fact": "event.amount",
+                      "op": "gte",
+                      "value": 20000
+                    }
+                  ]
+                },
+                {
+                  "not": {
+                    "fact": "counterparty.first_seen_days",
+                    "op": "gt",
+                    "value": 30
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": true
+        },
+        "stop": true
+      },
+      "reason": "truth mismatch on env={'counterparty.first_seen_days': 31, 'event.amount': 20000, 'f.mins_since_sim_swap': 59, 'txn.geo_is_home': True}: expected=False, actual=True",
+      "notes": "Depth 4 nesting: All -> Any -> All / Not -> Leaf"
+    },
+    {
+      "id": "LG-12",
+      "category": "grouping",
+      "text": "If all of these are met: the amount is 10000 Taka or more, and any one of these is met: both the customer is in the 60+ age band and it is not the case that either the transfer is sent by INTERNAL or the event was made from the customer's home city, or the bank's analysts have confirmed this payee as a fraudster, then decline it as a social engineering scam, and don't check any further rules.",
+      "expected": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.amount",
+              "op": "gte",
+              "value": 10000
+            },
+            {
+              "any": [
+                {
+                  "all": [
+                    {
+                      "fact": "event.customer.age_band",
+                      "op": "eq",
+                      "value": "60+"
+                    },
+                    {
+                      "not": {
+                        "any": [
+                          {
+                            "fact": "event.rail",
+                            "op": "eq",
+                            "value": "INTERNAL"
+                          },
+                          {
+                            "fact": "txn.geo_is_home",
+                            "op": "eq",
+                            "value": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "fact": "counterparty.confirmed_fraud",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.amount",
+              "op": "gte",
+              "value": 10000
+            },
+            {
+              "any": [
+                {
+                  "all": [
+                    {
+                      "fact": "event.customer.age_band",
+                      "op": "eq",
+                      "value": "60+"
+                    },
+                    {
+                      "not": {
+                        "any": [
+                          {
+                            "fact": "event.rail",
+                            "op": "eq",
+                            "value": "INTERNAL"
+                          },
+                          {
+                            "fact": "txn.geo_is_home",
+                            "op": "eq",
+                            "value": true
+                          },
+                          {
+                            "fact": "counterparty.confirmed_fraud",
+                            "op": "eq",
+                            "value": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "reason": "truth mismatch on env={'counterparty.confirmed_fraud': True, 'event.amount': 10000, 'event.customer.age_band': <object object at 0x10099d940>, 'event.rail': <object object at 0x10099d940>, 'txn.geo_is_home': <object object at 0x10099d940>}: expected=True, actual=False",
+      "notes": "Depth 5 nesting (official max depth): All -> Any -> All -> Not -> Any -> Leaf"
+    },
+    {
+      "id": "LG-15",
+      "category": "grouping",
+      "text": "Decline it as a dormant reactivation when three things come together: the customer was last active 120 days ago or more before tonight, the amount is 50000 Taka or more, and the event was not made from the customer's home city. Don't check any further rules.",
+      "expected": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.customer.last_active_days",
+              "op": "gte",
+              "value": 120
+            },
+            {
+              "fact": "event.amount",
+              "op": "gte",
+              "value": 50000
+            },
+            {
+              "fact": "txn.geo_is_home",
+              "op": "eq",
+              "value": false
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "DORMANT_REACTIVATION",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.customer.last_active_days",
+              "op": "gte",
+              "value": 120
+            },
+            {
+              "fact": "event.amount",
+              "op": "gte",
+              "value": 50000
+            },
+            {
+              "fact": "txn.geo_is_home",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "DORMANT_REACTIVATION",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "reason": "truth mismatch on env={'event.amount': 50000, 'event.customer.last_active_days': 120, 'txn.geo_is_home': True}: expected=False, actual=True",
+      "notes": "Counted list 'three things come together'"
+    },
+    {
+      "id": "OP-17",
+      "category": "operators",
+      "text": "If the customer's latest SIM swap time in minutes is missing or null, approve it with no fraud reason, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "f.mins_since_sim_swap",
+          "op": "is_missing",
+          "value": null
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "undefined.the_customer_s_latest_sim_swap_time_in_minutes",
+          "op": "is_missing",
+          "value": null
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "echoed facts mismatch: expected=['f.mins_since_sim_swap'], actual=[]",
+      "notes": ""
+    },
+    {
+      "id": "EV-01",
+      "category": "events_enums",
+      "text": "If the event is either a transfer or a card payment, hold it for the analysts as an account takeover, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "any": [
+            {
+              "fact": "event.type",
+              "op": "eq",
+              "value": "TRANSFER"
+            },
+            {
+              "fact": "event.type",
+              "op": "eq",
+              "value": "CARD_TXN"
+            }
+          ]
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": "CompilationError: No comparison in 'the event is either a transfer or a card payment'",
+      "reason": "CompilationError: No comparison in 'the event is either a transfer or a card payment'",
+      "notes": "Known P02 failure #2 — semantically equivalent to event.type in ['TRANSFER', 'CARD_TXN']"
+    },
+    {
+      "id": "EV-11",
+      "category": "events_enums",
+      "text": "If the event is one of a transfer, an MFS cash-out, or a bill payment, hold it for the analysts as mule activity, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "event.type",
+          "op": "in",
+          "value": [
+            "TRANSFER",
+            "MFS_CASHOUT",
+            "BILL_PAY"
+          ]
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": "CompilationError: No comparison in 'the event is one of a transfer, an mfs cash-out, or a bill payment'",
+      "reason": "CompilationError: No comparison in 'the event is one of a transfer, an mfs cash-out, or a bill payment'",
+      "notes": ""
+    },
+    {
+      "id": "MP-03",
+      "category": "multi_clause",
+      "text": "If the customer has been inactive for 90 days or more before tonight, and the amount is 300 percent or more of their average monthly outgoing amount, and either the event was not made from their home city or their password was reset 60 minutes ago or less, decline it as a dormant reactivation, freeze the account, and don't check any further rules.",
+      "expected": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.customer.last_active_days",
+              "op": "gte",
+              "value": 90
+            },
+            {
+              "fact": "txn.amount_pct_of_monthly_avg",
+              "op": "gte",
+              "value": 300
+            },
+            {
+              "any": [
+                {
+                  "fact": "txn.geo_is_home",
+                  "op": "eq",
+                  "value": false
+                },
+                {
+                  "fact": "f.mins_since_reset",
+                  "op": "lte",
+                  "value": 60
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "DORMANT_REACTIVATION",
+          "freeze": true
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.customer.last_active_days",
+              "op": "gte",
+              "value": 90
+            },
+            {
+              "fact": "txn.amount_pct_of_monthly_avg",
+              "op": "gte",
+              "value": 300
+            },
+            {
+              "any": [
+                {
+                  "fact": "txn.geo_is_home",
+                  "op": "eq",
+                  "value": true
+                },
+                {
+                  "fact": "f.mins_since_reset",
+                  "op": "lte",
+                  "value": 60
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "DORMANT_REACTIVATION",
+          "freeze": true
+        },
+        "stop": true
+      },
+      "reason": "truth mismatch on env={'event.customer.last_active_days': 90, 'f.mins_since_reset': <object object at 0x10099d940>, 'txn.amount_pct_of_monthly_avg': 300, 'txn.geo_is_home': True}: expected=False, actual=True",
+      "notes": ""
+    },
+    {
+      "id": "MP-13",
+      "category": "multi_clause",
+      "text": "If the event is a transfer, and the payee's bank is none of these: \"Byte City Bank\", \"Sonali Bank\", and the total amount of earlier transfers of the same account to payees with no first-seen date in the 90 minutes before this event is 60000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.type",
+              "op": "eq",
+              "value": "TRANSFER"
+            },
+            {
+              "fact": "event.counterparty.bank",
+              "op": "not_in",
+              "value": [
+                "Byte City Bank",
+                "Sonali Bank"
+              ]
+            },
+            {
+              "fact": "f.out_new_sum_90m",
+              "op": "gte",
+              "value": 60000
+            }
+          ]
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.type",
+              "op": "eq",
+              "value": "TRANSFER"
+            },
+            {
+              "fact": "event.counterparty.bank",
+              "op": "not_in",
+              "value": [
+                "Byte City Bank",
+                "Sonali Bank"
+              ]
+            },
+            {
+              "fact": "undefined.sum_transfer_all_90m",
+              "op": "gte",
+              "value": 60000
+            }
+          ]
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "echoed facts mismatch: expected=['f.out_new_sum_90m'], actual=[]",
+      "notes": ""
+    },
+    {
+      "id": "MP-19",
+      "category": "multi_clause",
+      "text": "If the customer's latest earlier device change moved to \"D-x99\", and the customer's latest SIM swap was 120 minutes ago or less, decline it as an account takeover, freeze the account, and don't check any further rules.",
+      "expected": {
+        "when": {
+          "all": [
+            {
+              "fact": "f.new_device",
+              "op": "eq",
+              "value": "D-x99"
+            },
+            {
+              "fact": "f.mins_since_sim_swap",
+              "op": "lte",
+              "value": 120
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": true
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "all": [
+            {
+              "fact": "event.device_id",
+              "op": "eq",
+              "value": "D-x99"
+            },
+            {
+              "fact": "f.mins_since_sim_swap",
+              "op": "lte",
+              "value": 120
+            }
+          ]
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "ACCOUNT_TAKEOVER",
+          "freeze": true
+        },
+        "stop": true
+      },
+      "reason": "echoed facts mismatch: expected=['f.mins_since_sim_swap', 'f.new_device'], actual=['f.mins_since_sim_swap']",
+      "notes": ""
+    }
+  ],
+  "frozen_suite_sha256": "be3a97b4777a11fcc99fdb20b32afd6915d059ef74ef87b042366a20ea2bac45"
+}
