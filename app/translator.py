@@ -18,7 +18,7 @@ from .models import (
     All, AnyOf, Compare, CompiledRuleset, Condition, Not, Outcome, Rule, SpokenRuleset, Value,
 )
 
-COMPILER_VERSION = "p05.1"
+COMPILER_VERSION = "p06.2.1"
 OPEN, CLOSE = "⟦", "⟧"  # ⟦ ⟧ placeholder brackets; rejected in raw text outside quotes
 
 
@@ -578,7 +578,7 @@ REL_PRE = re.compile(
     r"\b(?P<w>at least|no less than|not less than|no fewer than|not fewer than|a minimum of|minimum of"
     r"|at most|no more than|not more than|no greater than|not greater than|a maximum of|maximum of"
     r"|more than|greater than|higher than|larger than|bigger than|exceeds|exceeding"
-    r"|less than|fewer than|lower than|smaller than)\s+(?:the number\s+)?" + rf"(?P<num>{NUM})(?: taka\b)?"
+    r"|less than|fewer than|lower than|smaller than)\s+(?:the number\s+)?" + rf"(?P<num>{NUM})(?P<unit> taka\b)?"
 )
 PRE_OPS = {
     "at least": "gte", "no less than": "gte", "not less than": "gte", "no fewer than": "gte",
@@ -650,7 +650,7 @@ def comparisons(text: str, store: Store) -> list[Match]:
         op = "gte" if m.group("w") in UP else "lte"
         add(Match(op, int(m.group("num")), m.start(), m.end(), m.group("unit")))
     for m in REL_PRE.finditer(text):
-        add(Match(PRE_OPS[m.group("w")], int(m.group("num")), m.start(), m.end()))
+        add(Match(PRE_OPS[m.group("w")], int(m.group("num")), m.start(), m.end(), m.group("unit") or ""))
     for m in EQUALITY.finditer(text):
         word = m.group("w")
         op = "neq" if any(neg in word for neg in ("not", "other", "different", "n't")) else "eq"
@@ -848,7 +848,7 @@ def explicit_keys(text: str) -> set[str]:
     return keys
 
 
-def feature(description: str) -> str | None:
+def feature(description: str, money: bool = False) -> str | None:
     text = CURRENT.sub(" this_one ", description)
     kinds = event_kinds(text)
     if re.search(r"\bfail(?:ed|s|ing|ure)?\b|unsuccessful|did not (?:work|succeed)|didn't (?:work|succeed)"
@@ -880,9 +880,12 @@ def feature(description: str) -> str | None:
         agg = "distinct"
     elif re.search(r"\b(?:largest|biggest|highest|maximum|max|greatest|single largest)\b", text):
         agg = "max"
-    elif re.search(r"\b(?:total|sum|combined|altogether|add(?:s|ed)? up|in all|summed|together)\b", text):
+    elif re.search(r"\b(?:total(?:s|l?ed|l?ing)?|sum|combined|altogether|add(?:s|ed)? up|in all|summed|together)\b", text):
         agg = "sum"
-    elif window is not None and filt not in {"big", "small"} and re.search(r"\b(?:worth|taka|amounts?)\b|how much", text):
+    # The compared value is in Taka, so the measure is a money total, not a count.
+    elif window is not None and filt not in {"big", "small"} and (
+        money or re.search(r"\b(?:worth|taka|amounts?)\b|how much", text)
+    ):
         agg = "sum"
     elif window is not None:
         agg = "count"
@@ -974,7 +977,7 @@ LATE_RULES: list[tuple[str, str]] = [
     ("event.card_id", r"^(?:the |this )?card(?:'s)?(?: used| (?:id|identifier|number))?$|\bwhich card\b"),
     ("event.biller_category", r"\bbill(?:er)?\b|\bbills\b"),
     ("event.source_country", r"remittance|source country|from abroad|\bcountry\b"),
-    ("event.source", r"\bsalary\b|employer|who paid|\bsource\b|payer of the salary"),
+    ("event.source", r"\bsalary\b.*\b(?:source|from|payer|paid by|sender)\b|employer|who paid|\bsource\b"),
     ("event.success", r"\bsuccess|succeed|\bworked\b|\bfail|unsuccessful"),
     ("event.old_device_id", r"old device|previous device|device before|former device|from which device"),
     ("event.new_device_id", r"new device|device after|device (?:they|the customer) (?:moved|changed|switched) to"),
@@ -1010,7 +1013,7 @@ def ground(description: str, chosen: Match | None) -> str:
     for name, pattern in EVENT_FIELD_RULES:
         if re.search(pattern, text):
             return name
-    name = feature(text)
+    name = feature(text, money=bool(chosen and re.search(r"\btaka\b", chosen.keep or "")))
     if name is not None:
         return name
     if FIRST_SEEN.search(text):
