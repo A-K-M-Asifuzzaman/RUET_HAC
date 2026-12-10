@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="170" viewBox="0 0 1280 170" role="img" aria-labelledby="t d">
+<title id="t">Night Watch</title>
+<desc id="d">Night Watch. Built for correctness. Engineered for reliability.</desc>
+<defs>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1E293B" stroke-width="0.6" opacity="0.55"/></pattern>
+<linearGradient id="bgfade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070B14"/><stop offset="1" stop-color="#0D1424"/></linearGradient>
+<linearGradient id="brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker>
+
+</defs>
+<style>
+text{font-family:Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif} .m{font-family:'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important} }
+</style>
+<rect width="1280" height="170" rx="18" fill="url(#bgfade)"/>
+<rect width="1280" height="170" rx="18" fill="url(#grid)"/>
+<rect x="0.5" y="0.5" width="1279" height="169" rx="18" fill="none" stroke="#1E293B"/>
+<line x1="0" y1="0" x2="0" y2="170" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="2"><animateTransform attributeName="transform" type="translate" from="0 0" to="1280 0" dur="7s" repeatCount="indefinite"/></line>
+<text x="640.0" y="82" font-size="42" font-weight="800" letter-spacing="8" text-anchor="middle" fill="url(#brand)">NIGHT WATCH</text>
+<text x="640.0" y="118" font-size="16" text-anchor="middle" fill="#94A3B8">Built for correctness. Engineered for reliability.</text>
+<circle cx="340.0" cy="70" r="4" fill="#22D3EE"><animate attributeName="opacity" values="1;0.2;1" dur="2.0s" repeatCount="indefinite"/></circle>
+<circle cx="940.0" cy="70" r="4" fill="#34D399"><animate attributeName="opacity" values="1;0.2;1" dur="2.5s" repeatCount="indefinite"/></circle>
+</svg>

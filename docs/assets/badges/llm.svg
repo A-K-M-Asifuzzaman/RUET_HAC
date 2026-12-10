@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="22" viewBox="0 0 134 22" role="img" aria-label="runtime: LLM-free">
+<title>runtime: LLM-free</title>
+<rect width="134" height="22" rx="5" fill="#0D1424"/><rect x="64" width="70" height="22" rx="5" fill="#FBBF24" fill-opacity="0.16"/>
+<rect x="0.5" y="0.5" width="133" height="21" rx="4.5" fill="none" stroke="#FBBF24" stroke-opacity="0.55"/>
+<text x="32.0" y="15" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#94A3B8">runtime</text>
+<text x="99.0" y="15" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#FBBF24">LLM-free</text>
+</svg>
