@@ -1,21 +1,17 @@
-# P04 handoff
+# P05.1 release handoff
 
-Branch `fix/p04-compiler-hardening` is based on P03 audit commit `9d84ffe789512b72b6f173d0c6f35abd4110f82a`. The production compiler remains `app.translator.RuleCompiler` and is wired into `app.main.create_app()`. The P01 engine and compiler injection contract are intact.
+The release candidate is the tip of `fix/p051-release-hotfix`, based on P05 audit commit `fcf5b7f086fa4692f829dad92cd955e394fbd592`. The compiler hotfix addresses historical grouping, unknown monetary facts, and amount-filtered counts. The banking engine and its documented rule aggregation choices remain intact.
 
-## Verified status
+Both frozen corpora matched exactly and semantically, with 249/249 P03 cases, 90/90 P05 cases, and zero compilation failures. The combined suite passed 531 tests and 287 subtests, with zero failures and zero skips on Python 3.11.14 and 3.12.6. Night 0 matched every graded field. All three synthetic nights and both security suites passed. The production HTTP preflight verified health, ruleset compilation, and transfer evaluation on a dynamic port. [P05.1 hotfix report](P051_HOTFIX.md)
 
-- Frozen audit corpus: 249/249 exact AST, 249/249 semantic, zero compilation failures. SHA-256 remained `be3a97b4777a11fcc99fdb20b32afd6915d059ef74ef87b042366a20ea2bac45`.
-- Original suite: 74 passed and 287 passing subtests. Official Night 0 replay: 2 passed, all graded fields matched. Independent audit: 287 passed, including all 6 targeted compiler probes, 21 security cases, and 11 banking and concurrency cases.
-- Fresh suite: 50 spoken cases passed plus two subprocess-isolated security regressions. Combined run with both opt-ins: 414 passed and 287 passing subtests.
-- Live final run: 30-request burst p95 23.90 ms, 20 concurrent rulesets p95 63.93 ms, 1500 ms gap expired in 1504.29 ms. Zero unexpected responses or timeouts. State was consistent.
-- See [P04 repair evidence](P04_REPAIR.md) for the defect map, full measurements, interpretation, and reproduction commands.
+## Authorized release procedure
 
-## Next verification
-
-Check independent phrasings for historical filter scope and explicit grouping, nested lists under negation, and outcome placement with quoted literals. Check the eventual hosting target for cold start, proxy timeout, single-worker operation, and replay after completed sessions. Prefer direct organizer clarification if available for conflicting decisions, repeated reasons, and MFS cash-out device IDs. The current semantics are recorded in [SPEC](SPEC.md).
-
-Use Python 3.11 or later, install `requirements.txt`, and run one worker and one replica.
+1. Select the verified P05.1 commit explicitly in the hosting configuration. The private repository's default branch is still `feat/p01-deterministic-engine`. At verification it included the P05 audit but preceded the P05.1 hotfix. Update the default branch or merge the hotfix only with release authorization.
+2. Confirm the organizer GitHub account can access the submitted repository, or obtain authorization to make the repository public.
+3. Use Python 3.11 or 3.12, install `requirements.txt`, and run one worker and one replica with public HTTPS. Keep the service awake and avoid restarts throughout the evaluation. Verify hosted `GET /health` and a synthetic `POST /decide` before submission.
 
 ```sh
 python -m uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 1
 ```
+
+The runtime needs no external credentials. Native Python is the verified deployment path.

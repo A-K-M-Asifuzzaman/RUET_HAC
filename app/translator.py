@@ -18,7 +18,7 @@ from .models import (
     All, AnyOf, Compare, CompiledRuleset, Condition, Not, Outcome, Rule, SpokenRuleset, Value,
 )
 
-COMPILER_VERSION = "p04.1"
+COMPILER_VERSION = "p05.1"
 OPEN, CLOSE = "⟦", "⟧"  # ⟦ ⟧ placeholder brackets; rejected in raw text outside quotes
 
 
@@ -143,7 +143,8 @@ FILLER = set("""
 """.split())
 INTRO = re.compile(
     r"^(?:(?:and|but|so|then|also|,|:|;)\s*)*"
-    r"(?:(?:only\s+)?(?:if|when|whenever|where|in case|provided(?: that)?|should|in any case where)\b"
+    r"(?:this (?:applies|happens) (?:when|if)\b"
+    r"|(?:only\s+)?(?:if|when|whenever|where|in case|provided(?: that)?|should|in any case where)\b"
     r"|for (?:any|an|every|each|a) (?:event|transaction|payment|one|case) (?:where|in which|that|when)\b)?"
     r"\s*,?\s*"
 )
@@ -577,7 +578,7 @@ REL_PRE = re.compile(
     r"\b(?P<w>at least|no less than|not less than|no fewer than|not fewer than|a minimum of|minimum of"
     r"|at most|no more than|not more than|no greater than|not greater than|a maximum of|maximum of"
     r"|more than|greater than|higher than|larger than|bigger than|exceeds|exceeding"
-    r"|less than|fewer than|lower than|smaller than)\s+(?:the number\s+)?" + f"(?P<num>{NUM})"
+    r"|less than|fewer than|lower than|smaller than)\s+(?:the number\s+)?" + rf"(?P<num>{NUM})(?: taka\b)?"
 )
 PRE_OPS = {
     "at least": "gte", "no less than": "gte", "not less than": "gte", "no fewer than": "gte",
@@ -698,7 +699,8 @@ def parse_leaf(raw: str, store: Store) -> Condition:
     if chosen is None:
         description = text
     else:
-        description = text[:chosen.start] + f" {chosen.keep} " + text[chosen.end:]
+        keep = re.sub(r"\btaka\b", "", chosen.keep)
+        description = text[:chosen.start] + f" {keep} " + text[chosen.end:]
     description = re.sub(r"\s+", " ", description).strip(" ,")
     fact = ground(description, chosen)
     if chosen is None:
@@ -809,10 +811,18 @@ KEY_WORDS = {"device": r"\bdevices?\b", "card": r"\bcards?\b(?! payments?)", "pa
              "account": r"\baccounts?\b", "customer": r"\bcustomers?\b|\bthey\b|\btheir\b"}
 
 
-GROUP_ENTITY = r"(?:payee(?:'s)?(?: account)?|counterparty(?:'s)?(?: account)?|recipient(?:'s)?(?: account)?|receiving account|(?:sending |source )?account|customer|card|device|merchant|bank|(?:mfs )?agent)"
+GROUP_ENTITY = (
+    r"(?:payee(?:'s)?(?: account)?|counterparty(?:'s)?(?: account)?|recipient(?:'s)?(?: account)?"
+    r"|receiving account|(?:customer's |sending |source )?account|customer|card|device|merchant|bank|(?:mfs )?agent)"
+)
+# Explicit grouping markers accept unknown keys so they can be rejected. A
+# deictic reference needs grouping context, and a bare subject must lead the leaf.
 GROUP_KEY = re.compile(
-    rf"\b(?:same|this|current|per|grouped by) (?:the )?(?P<entity>{GROUP_ENTITY}|[a-z][\w-]*)\b"
-    rf"|\b(?P<subject>account|customer|card|device) (?=has|had|made|logged|sent|was used)"
+    rf"\b(?:same|per|grouped by) (?:the |this )?(?:current )?(?P<entity>{GROUP_ENTITY}|[a-z][\w-]*)\b(?!'s)"
+    rf"|(?:^|\b(?:of|from|by|on|at|for|with|to|using) )"
+    rf"(?:this|current|the current) (?P<reference>{GROUP_ENTITY})\b(?!'s)"
+    r"|^(?:the |this |their )?(?:customer's )?(?P<subject>account|customer|card|device) "
+    r"(?=(?:already )?(?:has|had|made|logged|sent|was used)\b)"
 )
 BIG_FILTER = re.compile(r"\b(?:at least 10000|10000(?: taka)? or_more)\b")
 SMALL_FILTER = re.compile(r"\b(?:no more than 100|at most 100|100(?: taka)? or_less)\b")
@@ -828,7 +838,7 @@ OTHER_AGGREGATION = re.compile(r"\b(?:average|mean|median|minimum|smallest|lowes
 def explicit_keys(text: str) -> set[str]:
     keys = set()
     for match in GROUP_KEY.finditer(text):
-        label = match["entity"] or match["subject"]
+        label = match["entity"] or match["reference"] or match["subject"]
         if label.startswith(("payee", "recipient", "counterparty", "receiving")):
             keys.add("payee")
         elif label.endswith("account"):
@@ -870,9 +880,9 @@ def feature(description: str) -> str | None:
         agg = "distinct"
     elif re.search(r"\b(?:largest|biggest|highest|maximum|max|greatest|single largest)\b", text):
         agg = "max"
-    elif re.search(r"\b(?:total|sum|combined|altogether|add(?:s|ed)? up|in all|summed|together|worth)\b", text):
+    elif re.search(r"\b(?:total|sum|combined|altogether|add(?:s|ed)? up|in all|summed|together)\b", text):
         agg = "sum"
-    elif window is not None and filt not in {"big", "small"} and re.search(r"\btaka\b|\bamounts?\b|how much", text):
+    elif window is not None and filt not in {"big", "small"} and re.search(r"\b(?:worth|taka|amounts?)\b|how much", text):
         agg = "sum"
     elif window is not None:
         agg = "count"
@@ -925,6 +935,12 @@ AWAY = re.compile(
     r"|(?:\bnot\b|n't\b)\s+(?:(?:made|originat(?:e|ed)|occur(?:red)?|take place|come|the)\s+)?"
     r"(?:in|at|from|match|home|usual|customer)\b"
 )
+MONEY_EVENT = r"(?:event|transaction|transfer|(?:card |bill )?payment|(?:mfs )?cash-?out|salary credit|(?:incoming )?remittance)"
+TRANSACTION_AMOUNT = (
+    rf"^(?:the |this |its )?(?:{MONEY_EVENT}(?:'s)? )?(?:amount|value|sum)"
+    rf"(?: (?:of|for) (?:the |this |current )?{MONEY_EVENT})?(?: in (?:whole )?taka)?"
+    r"(?: (?:is|was|were|equals|(?:is )?equal to))?$|^how much\b"
+)
 LATE_RULES: list[tuple[str, str]] = [
     ("counterparty.is_new", r"never (?:paid|sent|transferred)|new payee|(?:payee|counterparty|recipient) (?:is|was) (?:a )?new"
      r"|not (?:yet )?paid before|first (?:transfer|payment) to (?:this|the) (?:payee|counterparty)"
@@ -967,7 +983,7 @@ LATE_RULES: list[tuple[str, str]] = [
     ("event.verdict", r"\bverdict\b"),
     ("event.device_id", r"^(?:the |this )?device(?:'s)?(?: used| (?:id|identifier|number))?$|\bwhich device\b"),
     ("event.geo", r"\bgeo\b|where (?:this|the|it) |location|\bcity\b|district|\bplace\b|\bmade from\b|\bmade in\b"),
-    ("event.amount", r"\bamount\b|\btaka\b|how much|\bsum\b|\bvalue\b"),
+    ("event.amount", TRANSACTION_AMOUNT),
     ("event.customer.id", r"customer(?:'s)? (?:id|identifier|number)|which customer|^(?:the |this )?customer$"),
     ("event.account_id", r"^(?:(?:the |this )?customer's |the |this |their )?account$"),
 ]
