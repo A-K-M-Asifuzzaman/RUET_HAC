@@ -92,6 +92,10 @@ P06.2.1 closed the last documented compiler gap. A word-first comparison such as
 
 A local HawkScan of the candidate (StackHawk scan d261d0b5) returned one Low finding: `X-Content-Type-Options` is missing on `GET /health`. The scan passed its threshold, and the finding is left unfixed.
 
+### Final keyword-table compliance
+
+This hotfix fixed five findings from the keyword table. "(and this one)" now counts as explicit inclusion of the current event for inclusive features such as `f.agents_90m`, `f.card_max_120m`, `f.out_sum_30m_inc` and `f.senders_15m`. "The account's age in days" maps to `event.customer.account_age_days`, and negative integers are kept. "Days since the customer's last activity" maps to `event.customer.last_active_days`. "City or district" and "city/district" are read as one location rather than as an OR. A saved payee's bank, name or account maps to `event.beneficiary.*`, while ordinary payee fields stay on `event.counterparty.*`. In `tests/test_final_keyword_compliance.py`, 18 cases with hand-written expected ASTs cover the fixes and counterexamples. With all four audit gates on, 612 tests and 287 subtests passed with none skipped. P03 is 249/249, P05 90/90 and P06.1 40/40 on both exact and semantic measures, and the frozen hashes are unchanged.
+
 ### Limitations
 
 - The parser covers the conventions of Rule Language §1.7 and the paraphrases above. It cannot guarantee every hidden wording. A phrase it cannot structure fails the ruleset with a 422 rather than guessing. Pronoun-only references such as "it happened 30 minutes ago" with no event named are not resolved.
