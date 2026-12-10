@@ -18,7 +18,7 @@ from .models import (
     All, AnyOf, Compare, CompiledRuleset, Condition, Not, Outcome, Rule, SpokenRuleset, Value,
 )
 
-COMPILER_VERSION = "p02.1"
+COMPILER_VERSION = "p04.1"
 OPEN, CLOSE = "⟦", "⟧"  # ⟦ ⟧ placeholder brackets; rejected in raw text outside quotes
 
 
@@ -30,20 +30,30 @@ def fail(message: str) -> CompilationError:
 # Layer A: lexical masking and normalization
 # ---------------------------------------------------------------------------
 
-QUOTE = re.compile(r'"([^"]*)"|“([^”]*)”')
+QUOTE_MARK = re.compile(r'["“”]')
 
 
 def mask_quotes(text: str) -> tuple[str, list[str]]:
     literals: list[str] = []
-
-    def keep(match: re.Match) -> str:
-        literals.append(match.group(1) if match.group(1) is not None else match.group(2))
-        return f" {OPEN}q{len(literals) - 1}{CLOSE} "
-
-    masked = QUOTE.sub(keep, text)
-    if any(mark in masked for mark in '"“”'):
-        raise fail("Unbalanced quotation marks")
-    return masked, literals
+    pieces: list[str] = []
+    position = 0
+    while True:
+        opening = QUOTE_MARK.search(text, position)
+        plain = text[position:opening.start()] if opening else text[position:]
+        if OPEN in plain or CLOSE in plain:
+            raise fail("Reserved characters in rule text")
+        pieces.append(plain)
+        if opening is None:
+            return "".join(pieces), literals
+        mark = opening.group()
+        if mark == "”":
+            raise fail("Unbalanced quotation marks")
+        end = text.find('"' if mark == '"' else "”", opening.end())
+        if end == -1:
+            raise fail("Unbalanced quotation marks")
+        pieces.append(f" {OPEN}q{len(literals)}{CLOSE} ")
+        literals.append(text[opening.end():end])
+        position = end + 1
 
 
 def normalize(masked: str) -> str:
@@ -73,9 +83,9 @@ REASONS = {
     "dormant reactivation": "DORMANT_REACTIVATION",
 }
 FREEZE = re.compile(
-    r"(?:\b(?:and|also|then)\s+)*\bfreez(?:e|es|ing)\s+(?:the|their|this|that|its|the customer's|the sending)\s+"
+    r"\bfreez(?:e|es|ing)\s+(?:the|their|this|that|its|the customer's|the sending)\s+"
     r"(?:account|accounts)\b"
-    r"|(?:\b(?:and|also|then)\s+)*\b(?:the|their) account (?:should be |must be |is |gets |will be )?frozen\b"
+    r"|\b(?:the|their) account (?:should be |must be |is |gets |will be )?frozen\b"
 )
 STOP_TRUE = re.compile(
     r"\b(?:do not|don't|dont|never|not)\s+(?:check|evaluate|look at|consider|apply|run|process|go on to)\s+"
@@ -137,7 +147,22 @@ INTRO = re.compile(
     r"|for (?:any|an|every|each|a) (?:event|transaction|payment|one|case) (?:where|in which|that|when)\b)?"
     r"\s*,?\s*"
 )
-OUTRO = re.compile(r"(?:\s*[,:;]?\s*\b(?:then|and then|and|so|in that case|in which case)\b)*\s*[,:;.]*\s*$")
+SUFFIX_TOKEN = re.compile(r"\w+|[^\w\s]")
+OUTCOME_LINKS = {"then", "and", "also", "so"}
+OUTCOME_CLAUSES = {("in", "that", "case"), ("in", "which", "case")}
+
+
+def strip_outcome_suffix(text: str) -> str:
+    tokens = list(SUFFIX_TOKEN.finditer(text))
+    while tokens:
+        tail = tokens[-1].group()
+        if tail in {",", ":", ";", "."} or tail in OUTCOME_LINKS:
+            tokens.pop()
+        elif len(tokens) >= 3 and tuple(token.group() for token in tokens[-3:]) in OUTCOME_CLAUSES:
+            del tokens[-3:]
+        else:
+            break
+    return text[:tokens[-1].end()] if tokens else ""
 
 
 def isolate_condition(text: str) -> str:
@@ -149,7 +174,7 @@ def isolate_condition(text: str) -> str:
             substantive.append(piece)
     if not substantive:
         raise fail("No condition")
-    cleaned = [OUTRO.sub("", INTRO.sub("", piece.strip())).strip() for piece in substantive]
+    cleaned = [strip_outcome_suffix(INTRO.sub("", piece.strip())) for piece in substantive]
     cleaned = [piece for piece in cleaned if piece]
     if not cleaned:
         raise fail("No condition")
@@ -234,7 +259,9 @@ def domain_value(fact: str, text: str) -> str | None:
 # ---------------------------------------------------------------------------
 
 NUM = r"(?<![\w⟦.-])-?\d+(?![\w⟧])"
-SEP_RE = r"(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)"
+UNIT_WORD = r"(?:taka|minutes?|days?|times|percent)\b|%"
+NUM_UNIT = rf"(?>(?:\s+(?:{UNIT_WORD}))?)"
+SEP_RE = re.compile(r"(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)")
 
 
 @dataclass
@@ -262,8 +289,8 @@ class Store:
 
 VALUE_ITEM = re.compile(
     rf"\s*(?:(?:the string\s+)?{OPEN}q(?P<q>\d+){CLOSE}|{OPEN}b(?P<b>\d+){CLOSE}"
-    rf"|(?:the number\s+)?(?P<n>{NUM})(?!\s*(?:or_|minutes?|taka|times|days?|percent|%))"
-    rf"|(?P<lit>true|false|null)\b|(?P<w>{ENUM_WORD.pattern}))"
+    rf"|(?:the number\s+)?(?P<n>{NUM}){NUM_UNIT}(?!\s*or_)"
+    rf"|(?P<lit>true|false|null)\b|(?P<w>(?:an?\s+)?(?:{ENUM_WORD.pattern})))"
 )
 LIST_INTRO = re.compile(
     r"\b(?:(?P<contains>contains?\s+(?:,?\s*ignoring case,?\s*)?any\s+of)"
@@ -291,7 +318,7 @@ def take_values(text: str, start: int, store: Store) -> tuple[list[tuple[str, ob
     items: list[tuple[str, object]] = []
     position = start
     while True:
-        sep = re.compile(SEP_RE).match(text, position) if items else None
+        sep = SEP_RE.match(text, position) if items else None
         at = sep.end() if sep else position
         if items and not sep:
             break
@@ -312,10 +339,30 @@ def take_values(text: str, start: int, store: Store) -> tuple[list[tuple[str, ob
     return items, position
 
 
+PARENTHESIS = re.compile(r"[()]")
+
+
+def protect_parentheses(text: str, store: Store) -> str:
+    frames: list[list[str]] = [[]]
+    position = 0
+    for mark in PARENTHESIS.finditer(text):
+        frames[-1].append(text[position:mark.start()])
+        if mark.group() == "(":
+            frames.append([])
+        elif len(frames) > 1:
+            inner = "".join(frames.pop())
+            frames[-1].append(store.put("p", inner))
+        else:
+            raise fail("Unbalanced parentheses")
+        position = mark.end()
+    if len(frames) != 1:
+        raise fail("Unbalanced parentheses")
+    frames[0].append(text[position:])
+    return "".join(frames[0])
+
+
 def protect(text: str, store: Store) -> str:
-    text = FILLERS.sub(" ", text)
-    while (match := re.search(r"\(([^()]*)\)", text)):
-        text = text[:match.start()] + store.put("p", match.group(1)) + text[match.end():]
+    text = protect_parentheses(FILLERS.sub(" ", text), store)
     text = re.sub(r"\bor (more|greater|higher|above|over|later|older|less|fewer|lower|below|under|earlier|younger)\b",
                   r"or_\1", text)
     text = re.sub(r"\b(?:missing or null|null or missing)\b", "missing_or_null", text)
@@ -365,7 +412,7 @@ ANY_HEADS = ["any one of these", "any of these", "at least one of these", "any o
 HEAD_TAIL = set("things conditions are is true hold holds apply applies met come together happen all of the following".split())
 HEAD_SAFE = set("things conditions are is true hold holds apply applies met come together happen".split())
 MODIFIER_START = re.compile(
-    r"^(?:including|counting|not counting|excluding|plus|this one|the current|ignoring|together with|along with|with this"
+    r"^(?:including|counting|not counting|excluding|plus|this one|the current|ignoring|together with|along with|with this|measured in minutes"
     r"|is|are|was|were|has|had|have|in|whose|which|from|to|of|on|with|for|during|by|made|sent|equals|contains)\b"
 )
 
@@ -405,7 +452,11 @@ class Parser:
         items, conj = self.parse_list(None)
         if self.position != len(self.tokens):
             raise fail(f"Unparsed condition text near {' '.join(self.tokens[self.position:self.position + 6])!r}")
-        return items[0] if len(items) == 1 else (AnyOf if conj == "or" else All)(tuple(items))
+        if len(items) == 1:
+            return items[0]
+        if conj == "or" and self.tokens[0] == "either" and isinstance(items[0], AnyOf):
+            return AnyOf((*items[0].children, *items[1:]))
+        return (AnyOf if conj == "or" else All)(tuple(items))
 
     def read_seps(self) -> tuple[bool, str | None]:
         consumed, conj = False, None
@@ -436,17 +487,13 @@ class Parser:
         return items, conj
 
     def binary(self, word: str) -> list[Condition]:
-        items = [self.parse_item()]
-        while True:
-            saved = self.position
-            consumed, conj = self.read_seps()
-            if conj != word:
-                self.position = saved
-                break
-            items.append(self.parse_item())
-        if len(items) < 2:
+        left = self.parse_item()
+        _, conjunction = self.read_seps()
+        if conjunction != word:
             raise fail(f"Group needs '{word}'")
-        return items
+        # Each paired marker owns exactly two children. The next separator
+        # belongs to the surrounding spoken list or enclosing group.
+        return [left, self.parse_item()]
 
     def parse_item(self) -> Condition:
         token = self.peek()
@@ -545,9 +592,13 @@ EQUALITY = re.compile(
     r"\b(?P<w>is not equal to|is not equal|isn't equal to|does not equal|doesn't equal|is something other than"
     r"|is anything other than|is other than|is different from|is equal to|equals|equal to|is exactly|is set to"
     r"|is|are|was|were)\s+"
-    rf"(?P<val>(?:the string\s+){OPEN}q\d+{CLOSE}|{OPEN}q\d+{CLOSE}|(?:the number\s+){NUM}|{NUM}"
-    r"|(?:the (?:boolean|value)\s+)?(?:true|false|null))(?!\s*(?:or_|minutes?|taka|times|days?))"
+    rf"(?:(?P<number>(?:the number\s+)?{NUM})(?P<unit>{NUM_UNIT})(?!\s*or_)"
+    rf"|(?P<literal>(?:the string\s+)?{OPEN}q\d+{CLOSE}|(?:the (?:boolean|value)\s+)?(?:true|false|null)\b))"
 )
+HISTORY_CARDINAL = re.compile(
+    rf"(?P<count>{NUM})(?=\s+(?:(?:earlier|previous|prior|failed|successful)\s+)*(?:{EVENT_ANY}|outgoing payments?\b))"
+)
+LOGIN_CARDINAL = re.compile(rf"\b(?:log in|logged in|sign in|signed in)\s+(?:exactly\s+)?(?P<count>{NUM})(?=\s+times?\b)")
 MISSING = re.compile(r"\b(?:is|are|was|were)\s+(?:missing_or_null|missing|absent|not present|not set)\b")
 LIST_TOKEN = re.compile(rf"{OPEN}l(\d+){CLOSE}")
 BAND_EQ = re.compile(
@@ -602,7 +653,15 @@ def comparisons(text: str, store: Store) -> list[Match]:
     for m in EQUALITY.finditer(text):
         word = m.group("w")
         op = "neq" if any(neg in word for neg in ("not", "other", "different", "n't")) else "eq"
-        add(Match(op, literal(m.group("val"), store), m.start(), m.end()))
+        add(Match(
+            op, literal(m.group("number") or m.group("literal"), store),
+            m.start(), m.end(), m.group("unit") or "",
+        ))
+    if WINDOW.search(text):
+        for pattern in (HISTORY_CARDINAL, LOGIN_CARDINAL):
+            for cardinal in pattern.finditer(text):
+                start, end = cardinal.span("count")
+                add(Match("eq", int(cardinal["count"]), start, end))
     return sorted(found, key=lambda match: match.start)
 
 
@@ -618,9 +677,8 @@ def main_comparison(text: str, matches: list[Match]) -> Match | None:
     remaining = [
         m for m in matches
         if not FILTER_CONTEXT.search(text[:m.start])
-        and not (m.value == 10000 and m.op in {"gte", "gt"})
-        and not (m.value == 100 and m.op in {"lte", "lt"})
-        and not (m.op == "is_missing" and re.search(r"first[_ ]seen|first paid", text[max(0, m.start - 40):m.start]))
+        and not re.search(rf"(?:{EVENT_ANY})\s+of\s*$", text[max(0, m.start - 80):m.start])
+        and not (m.op == "is_missing" and re.search(r"first[-_ ]seen|first paid", text[max(0, m.start - 40):m.start]))
     ]
     if len(remaining) == 1:
         return remaining[0]
@@ -632,6 +690,8 @@ def parse_leaf(raw: str, store: Store) -> Condition:
     text = re.sub(r",?\s*ignoring case\b", "", text)
     matches = comparisons(text, store)
     chosen = main_comparison(text, matches)
+    if chosen is None and (alternatives := event_alternatives(text)):
+        return AnyOf(tuple(Compare("event.type", "eq", value) for value in alternatives))
     if chosen is None and len(quoted := re.findall(rf"{OPEN}q(\d+){CLOSE}", text)) == 1:
         position = text.index(f"{OPEN}q{quoted[0]}{CLOSE}")
         chosen = Match("eq", store.quotes[int(quoted[0])], position, position + len(f"{OPEN}q{quoted[0]}{CLOSE}"))
@@ -739,14 +799,43 @@ EXCLUDE = re.compile(
 WINDOW = re.compile(r"(?<![\w-])(\d+)\s*-?\s*minutes?\b")
 MINUTES_AGG = re.compile(
     r"\bminutes? (?:ago|since|have passed|had passed|passed|elapsed|have gone by|went by)\b"
-    r"|\bhow (?:many minutes|long)\b|\bminutes? (?:after|from|before|earlier|prior)\b|\bminutes? (?:since|after)\b"
+    r"|\bin minutes\b|\bhow (?:many minutes|long)\b|\bminutes? (?:after|from|before|earlier|prior)\b|\bminutes? (?:since|after)\b"
 )
 FIELD_LATEST = [("memo", r"\bmemo|\bnote\b"), ("method", r"\bmethod|\bhow\b.*\breset|\bway\b.*\breset"),
-                ("new_device", r"\bnew device|device (?:after|it was moved to|they moved to|they changed to)")]
+                ("new_device", r"\bnew device|device (?:after|it was moved to|they moved to|they changed to)|device change (?:moved|switched|changed) to")]
 DISTINCT_FIELD = [("agent", r"agents?"), ("account", r"(?:sending |sender |source )?accounts?|senders?|payers?|sending"),
                   ("customer", r"customers?|people|persons?|users?|clients?"), ("device", r"devices?|phones?|handsets?")]
 KEY_WORDS = {"device": r"\bdevices?\b", "card": r"\bcards?\b(?! payments?)", "payee": r"\bpayee|\bcounterparty|\brecipient",
              "account": r"\baccounts?\b", "customer": r"\bcustomers?\b|\bthey\b|\btheir\b"}
+
+
+GROUP_ENTITY = r"(?:payee(?:'s)?(?: account)?|counterparty(?:'s)?(?: account)?|recipient(?:'s)?(?: account)?|receiving account|(?:sending |source )?account|customer|card|device|merchant|bank|(?:mfs )?agent)"
+GROUP_KEY = re.compile(
+    rf"\b(?:same|this|current|per|grouped by) (?:the )?(?P<entity>{GROUP_ENTITY}|[a-z][\w-]*)\b"
+    rf"|\b(?P<subject>account|customer|card|device) (?=has|had|made|logged|sent|was used)"
+)
+BIG_FILTER = re.compile(r"\b(?:at least 10000|10000(?: taka)? or_more)\b")
+SMALL_FILTER = re.compile(r"\b(?:no more than 100|at most 100|100(?: taka)? or_less)\b")
+NEW_PAYEE_FILTER = re.compile(
+    r"never (?:paid|sent|transferred)|new payees?|not (?:yet )?paid before|"
+    r"(?:had|has)(?: not|n't) (?:paid|sent)|first time|never been paid"
+    r"|(?:no|without(?: a)?) first[-_ ]seen(?: date)?"
+    r"|first[-_ ]seen(?: date)? (?:is|was) (?:missing_or_null|missing|null|absent)"
+)
+OTHER_AGGREGATION = re.compile(r"\b(?:average|mean|median|minimum|smallest|lowest|earliest|first) (?:amount|payment|transfer|cash-out)\b")
+
+
+def explicit_keys(text: str) -> set[str]:
+    keys = set()
+    for match in GROUP_KEY.finditer(text):
+        label = match["entity"] or match["subject"]
+        if label.startswith(("payee", "recipient", "counterparty", "receiving")):
+            keys.add("payee")
+        elif label.endswith("account"):
+            keys.add("account")
+        else:
+            keys.add(label)
+    return keys
 
 
 def feature(description: str) -> str | None:
@@ -758,19 +847,22 @@ def feature(description: str) -> str | None:
         filt = "failed"
     elif re.search(r"\bsuccessful(?:ly)?\b|\bsucceeded\b|\bworked\b|success (?:equals|is|was|were) true", text):
         filt = "success"
-    elif re.search(r"(?<![\w-])10000(?![\w])", text):
+    elif BIG_FILTER.search(text):
         filt = "big"
-    elif re.search(r"(?<![\w-])100(?![\w])", text):
+    elif SMALL_FILTER.search(text):
         filt = "small"
-    elif re.search(r"never (?:paid|sent|transferred)|new payees?|first[_ ]seen|not (?:yet )?paid before|"
-                   r"(?:had|has)(?: not|n't) (?:paid|sent)|first time|never been paid", text):
+    elif NEW_PAYEE_FILTER.search(text):
         filt = "newpayee"
+    elif REL_PRE.search(text) or REL_POST.search(text) or re.search(r"\b(?:whose|filtered by|first[-_ ]seen)\b", text):
+        filt = "unsupported"
     else:
         filt = None
     windows = [int(n) for n in WINDOW.findall(text)]
     window = windows[0] if windows else None
     field = next((name for name, pattern in FIELD_LATEST if re.search(pattern, text)), None)
-    if window is None and MINUTES_AGG.search(text):
+    if window is not None and OTHER_AGGREGATION.search(text):
+        agg = "unsupported"
+    elif window is None and MINUTES_AGG.search(text):
         agg = "minutes"
     elif window is None and field and re.search(r"\b(?:latest|last|most recent|previous|prior|earlier)\b", text):
         agg = "latest"
@@ -787,8 +879,6 @@ def feature(description: str) -> str | None:
     else:
         return None
     if not kinds:
-        if agg in {"minutes", "latest"} or window is not None:
-            raise fail(f"Feature without event types: {description!r}")
         return None
     if agg != "distinct" and agg != "latest":
         field = None
@@ -797,34 +887,21 @@ def feature(description: str) -> str | None:
         field = None
         if noun:
             field = next((name for name, pattern in DISTINCT_FIELD if re.match(pattern, noun.group(1))), None)
-    if filt in {"big", "small"} and agg != "count":
-        filt = None
-    if filt == "newpayee" and agg != "sum":
-        filt = None
-    if filt == "success" and kinds != {L}:
-        filt = None
-    family = [
+    include = bool(INCLUDE.search(description))
+    exclude = bool(EXCLUDE.search(description))
+    keys = explicit_keys(text)
+    candidates = [
         s for s in SPECS
-        if s.agg == agg and s.kinds == kinds and s.filt == filt and (field is None or s.field == field)
+        if s.agg == agg and s.kinds == kinds and s.filt == filt and s.field == field
+        and s.window == window and s.include == include and not (include and exclude)
+        and (not keys or keys == {s.key})
     ]
-    candidates = [s for s in family if s.window == window]
-    if candidates:
-        if len({s.include for s in candidates}) > 1:
-            include = bool(INCLUDE.search(description)) and not EXCLUDE.search(description)
-            candidates = [s for s in candidates if s.include == include] or candidates
-        if len(candidates) > 1:
-            mentioned = {key for key, pattern in KEY_WORDS.items() if re.search(pattern, text)}
-            narrowed = [s for s in candidates if s.key in mentioned]
-            if len(narrowed) >= 1:
-                for key in ("device", "card", "payee", "account", "customer"):
-                    keyed = [s for s in narrowed if s.key == key]
-                    if keyed:
-                        candidates = keyed
-                        break
-        if len(candidates) == 1:
-            return candidates[0].name
-        if len({(s.key, s.include) for s in candidates}) > 1:
-            raise fail(f"Ambiguous feature: {description!r}")
+    if len(candidates) > 1:
+        mentioned = {key for key, pattern in KEY_WORDS.items() if re.search(pattern, text)}
+        narrowed = [candidate for candidate in candidates if candidate.key in mentioned]
+        if len(narrowed) == 1:
+            return narrowed[0].name
+    elif candidates:
         return candidates[0].name
     # A recognized history measure over a window, filter or event mix the table does not define.
     label = "_".join(sorted(k.lower() for k in kinds))
@@ -836,9 +913,18 @@ EVENT_FIELD_RULES: list[tuple[str, str]] = [
     ("event.type", r"\b(?:event type|type of (?:the |this )?event|kind of event|event's type|type of this event)\b"),
     ("counterparty.mins_since_beneficiary_add",
      r"^(?=.*\bminutes?\b)(?=.*(?:beneficiar|added (?:this|the|that) payee|saved (?:this|the|that) payee|added .* as a payee))"),
-    ("counterparty.first_seen_days", r"^(?=.*\bdays?\b)(?=.*(?:first (?:paid|sent|transferred|paying)|first[_ ]seen))"),
-    ("event.counterparty.first_seen", r"first (?:paid|sent|transferred)|first[_ ]seen|first payment date"),
+    ("counterparty.first_seen_days", r"^(?=.*\bdays?\b)(?=.*(?:first (?:paid|sent|transferred|paying)|first[-_ ]seen))"),
 ]
+FIRST_SEEN = re.compile(r"\bfirst (?:paid|sent|transferred)|\bfirst[-_ ]seen|\bfirst payment date")
+HOME_LOCATION = re.compile(r"\bhome\b|\busual (?:city|district|location|place|area|town)\b")
+LOCATION_RELATION = re.compile(
+    r"\b(?:in|at|from|outside|away|elsewhere|originat(?:es?|ed)|comes? from|matches?|differs? from|other than|not the)\b"
+)
+AWAY = re.compile(
+    r"\b(?:away|outside|elsewhere|other than|different from|differs? from)\b"
+    r"|(?:\bnot\b|n't\b)\s+(?:(?:made|originat(?:e|ed)|occur(?:red)?|take place|come|the)\s+)?"
+    r"(?:in|at|from|match|home|usual|customer)\b"
+)
 LATE_RULES: list[tuple[str, str]] = [
     ("counterparty.is_new", r"never (?:paid|sent|transferred)|new payee|(?:payee|counterparty|recipient) (?:is|was) (?:a )?new"
      r"|not (?:yet )?paid before|first (?:transfer|payment) to (?:this|the) (?:payee|counterparty)"
@@ -850,24 +936,26 @@ LATE_RULES: list[tuple[str, str]] = [
     ("txn.hour", r"\bhour\b|o'?clock|\bclock\b|time of day"),
     ("event.customer.account_age_days", r"account (?:was )?(?:opened|created)|account age|account_age|days old|age of (?:the|their) account|opened"),
     ("event.customer.last_active_days", r"last active|inactive|dormant|last_active|last used|active before"),
-    ("event.account_id", r"own account|account id|account number|sending account|source account|account it came from"),
-    ("HOME", r"\bhome\b"),
+    ("event.account_id", r"^(?:(?:the |this )?customer's |(?:the |this )?event's |the |this |their |its )?"
+     r"(?:own account|account (?:id|number)|(?:sending|source) account(?: id| number)?|account it came from)$"),
     ("event.customer.segment", r"\bsegment\b|students?\b|\bsalaried\b|\bbusiness\b|\belderly\b|\bexpat|\bgeneral\b"),
     ("event.customer.age_band", rf"\bage band\b|\baged?\b|\bage group\b|{OPEN}b\d+{CLOSE}"),
     ("event.rail", r"\brails?\b|\bnpsb\b|\bbeftn\b|\brtgs\b|\binternal\b"),
     ("event.memo", r"\bmemo\b|\bnote\b|\bwrote\b|message|free text"),
     ("event.counterparty.bank", rf"^(?=.*{PAYEE})(?=.*\bbank\b)"),
     ("event.counterparty.name", rf"^(?=.*{PAYEE})(?=.*\bname\b)"),
-    ("event.counterparty.account_id", rf"{PAYEE}"),
+    ("event.counterparty.account_id", r"^(?:the |this |that )?(?:payee|counterparty|recipient|receiving account)"
+     r"(?:'s)?(?: account)?(?: (?:id|identifier|number))?$|\bwhich (?:payee|counterparty|recipient)\b"),
     ("event.beneficiary.bank", r"^(?=.*(?:beneficiar|saved))(?=.*\bbank\b)"),
     ("event.beneficiary.name", r"^(?=.*(?:beneficiar|saved))(?=.*\bname\b)"),
     ("event.beneficiary.account_id", r"beneficiar|saved (?:as a )?payee"),
-    ("event.agent_id", r"\bagents?\b"),
+    ("event.agent_id", r"^(?:the |this )?(?:mfs )?agent(?:'s)?(?: (?:id|identifier|number)| who paid (?:the|this) cash out)?$"
+     r"|\bwhich (?:mfs )?agent\b"),
     ("event.merchant.category", r"^(?=.*merchant)(?=.*(?:categor|sells|kind|type))|merchant category|what the merchant sells"),
     ("event.merchant.country", r"^(?=.*merchant)(?=.*countr)"),
-    ("event.merchant.id", r"\bmerchant"),
+    ("event.merchant.id", r"^(?:the |this )?merchant(?:'s)?(?: (?:id|identifier|number))?$|\bwhich merchant\b"),
     ("event.entry_mode", r"entry mode|\bonline\b|point of sale|\bpos\b|in person|in store|how the card was used"),
-    ("event.card_id", r"\bcard\b"),
+    ("event.card_id", r"^(?:the |this )?card(?:'s)?(?: used| (?:id|identifier|number))?$|\bwhich card\b"),
     ("event.biller_category", r"\bbill(?:er)?\b|\bbills\b"),
     ("event.source_country", r"remittance|source country|from abroad|\bcountry\b"),
     ("event.source", r"\bsalary\b|employer|who paid|\bsource\b|payer of the salary"),
@@ -877,20 +965,31 @@ LATE_RULES: list[tuple[str, str]] = [
     ("event.method", r"\bmethod\b|how (?:the|their) password was reset|\breset\b"),
     ("event.ref_seq", r"ref[_ ]seq|\bseq\b|sequence|refers to|is about|referenced event"),
     ("event.verdict", r"\bverdict\b"),
-    ("event.device_id", r"\bdevice\b"),
+    ("event.device_id", r"^(?:the |this )?device(?:'s)?(?: used| (?:id|identifier|number))?$|\bwhich device\b"),
     ("event.geo", r"\bgeo\b|where (?:this|the|it) |location|\bcity\b|district|\bplace\b|\bmade from\b|\bmade in\b"),
     ("event.amount", r"\bamount\b|\btaka\b|how much|\bsum\b|\bvalue\b"),
-    ("event.customer.id", r"customer(?:'s)? (?:id|number)|which customer|the customer is$"),
-    ("event.account_id", r"\baccount\b"),
+    ("event.customer.id", r"customer(?:'s)? (?:id|identifier|number)|which customer|^(?:the |this )?customer$"),
+    ("event.account_id", r"^(?:(?:the |this )?customer's |the |this |their )?account$"),
 ]
+TYPE_SUBJECT = r"(?:(?:the |this |the current )?event|it|this)"
 TYPE_PHRASE = re.compile(
-    r"^(?:it'?s|it is|this is|the event is|the current event is|this event is|it was)\s+(?:an?\s+)?(?:" + EVENT_ANY + r")$"
+    rf"^(?:{TYPE_SUBJECT} (?:is|was)|it'?s)\s+(?:an?\s+)?(?:{EVENT_ANY})$"
 )
+TYPE_ALTERNATIVES = re.compile(rf"(?:{TYPE_SUBJECT} (?:is|was)|it'?s) either (.+)")
+
+
+def event_alternatives(text: str) -> list[str]:
+    match = TYPE_ALTERNATIVES.fullmatch(text)
+    if not match or not EVENT_LIST.fullmatch(match[1]):
+        return []
+    return [event.lastgroup for event in EVENT_RE.finditer(match[1])]
 
 
 def ground(description: str, chosen: Match | None) -> str:
     text = description
-    if TYPE_PHRASE.match(text):
+    if TYPE_PHRASE.fullmatch(text) or (
+        chosen and chosen.op in {"in", "not_in"} and re.fullmatch(TYPE_SUBJECT, text)
+    ):
         return "event.type"
     for name, pattern in EVENT_FIELD_RULES:
         if re.search(pattern, text):
@@ -898,13 +997,12 @@ def ground(description: str, chosen: Match | None) -> str:
     name = feature(text)
     if name is not None:
         return name
+    if FIRST_SEEN.search(text):
+        return "event.counterparty.first_seen"
+    if HOME_LOCATION.search(text):
+        return "txn.geo_is_home" if LOCATION_RELATION.search(text) else "event.customer.home_geo"
     for name, pattern in LATE_RULES:
         if re.search(pattern, text):
-            if name == "HOME":
-                value = chosen.value if chosen else None
-                return "event.customer.home_geo" if isinstance(value, str) or (
-                    isinstance(value, list) and value and value[0][0] in {"str", "word"}
-                ) else "txn.geo_is_home"
             return name
     if re.search(r"\bevent\b|\bit'?s an?\b|\bthis is an?\b", text) and EVENT_RE.search(text):
         return "event.type"
@@ -921,8 +1019,7 @@ def implicit(fact: str, description: str) -> tuple[str, Value]:
     if fact == "counterparty.confirmed_fraud":
         return "eq", True
     if fact == "txn.geo_is_home":
-        away = re.search(r"\baway\b|\boutside\b|\bnot (?:in|at|from)\b|\bother than\b|\belsewhere\b", description)
-        return "eq", not away
+        return "eq", not AWAY.search(description)
     if fact == "event.success":
         failed = re.search(r"\bfail|unsuccessful|did not (?:work|succeed)|didn't (?:work|succeed)|not successful"
                            r"|wasn't successful", description)
@@ -944,8 +1041,6 @@ def translate(text: str, version: str = COMPILER_VERSION) -> tuple[Condition, Ou
     if type(text) is not str or len(text) > 20000:
         raise fail("Rule text must be a string of reasonable length")
     masked, quotes = mask_quotes(text)
-    if OPEN in QUOTE.sub("", text) or CLOSE in QUOTE.sub("", text):
-        raise fail("Reserved characters in rule text")
     outcome, stop, rest = extract_outcome(normalize(masked))
     store = Store(quotes, {})
     body = isolate_condition(rest)
