@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="193" height="22" viewBox="0 0 193 22" role="img" aria-label="server: Uvicorn · 1 worker">
+<title>server: Uvicorn · 1 worker</title>
+<rect width="193" height="22" rx="5" fill="#0D1424"/><rect x="57" width="136" height="22" rx="5" fill="#34D399" fill-opacity="0.16"/>
+<rect x="0.5" y="0.5" width="192" height="21" rx="4.5" fill="none" stroke="#34D399" stroke-opacity="0.55"/>
+<text x="28.5" y="15" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#94A3B8">server</text>
+<text x="125.0" y="15" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#34D399">Uvicorn · 1 worker</text>
+</svg>

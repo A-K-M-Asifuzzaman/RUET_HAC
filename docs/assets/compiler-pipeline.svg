@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="940" viewBox="0 0 1280 940" role="img" aria-labelledby="t d">
+<title id="t">Night Watch rule compiler pipeline</title>
+<desc id="d">Ten compiler stages turn a spoken rule into a typed AST. An example rule about a recent SIM swap, a new payee or an urgent memo compiles to all(f.mins_since_sim_swap lte 30, any(counterparty.is_new eq true, event.memo contains_any urgent, gift)) with DECLINE, ACCOUNT_TAKEOVER, freeze and stop. A failing rule returns HTTP 422 COMPILATION_FAILED.</desc>
+<defs>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1E293B" stroke-width="0.6" opacity="0.55"/></pattern>
+<linearGradient id="bgfade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070B14"/><stop offset="1" stop-color="#0D1424"/></linearGradient>
+<linearGradient id="brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker>
+
+</defs>
+<style>
+text{font-family:Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif} .m{font-family:'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important} }
+</style>
+<rect width="1280" height="940" rx="18" fill="url(#bgfade)"/>
+<rect width="1280" height="940" rx="18" fill="url(#grid)"/>
+<rect x="0.5" y="0.5" width="1279" height="939" rx="18" fill="none" stroke="#1E293B"/>
+<text x="48" y="34" font-size="13" letter-spacing="3" fill="#22D3EE" font-weight="600">NIGHT WATCH · NATURAL-LANGUAGE COMPILER</text><text x="48" y="62" font-size="26" font-weight="700" fill="#F1F5F9">Spoken fraud rules become typed, validated ASTs — no model at runtime</text>
+<g><rect x="88" y="104" width="430" height="52" rx="10" fill="#0D1424" stroke="#22D3EE" stroke-opacity="0.55"/><rect x="88" y="114" width="3" height="32" rx="1.5" fill="#22D3EE"/><text x="106" y="127.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Spoken English rule</text><text x="106" y="146.0" font-size="12.5" fill="#94A3B8" class="m">untrusted text · ≤ 20,000 chars</text><rect x="88" y="104" width="430" height="52" rx="10" fill="none" stroke="#22D3EE" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.000;0.020;0.075;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="130.0" r="13" fill="#070B14" stroke="#22D3EE"/><text x="64" y="134.5" font-size="12" font-weight="700" text-anchor="middle" fill="#22D3EE">1</text>
+<g><rect x="88" y="168" width="430" height="52" rx="10" fill="#0D1424" stroke="#22D3EE" stroke-opacity="0.55"/><rect x="88" y="178" width="3" height="32" rx="1.5" fill="#22D3EE"/><text x="106" y="191.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Quote-aware lexing</text><text x="106" y="210.0" font-size="12.5" fill="#94A3B8" class="m">literals masked before parsing</text><rect x="88" y="168" width="430" height="52" rx="10" fill="none" stroke="#22D3EE" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.075;0.095;0.150;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="194.0" r="13" fill="#070B14" stroke="#22D3EE"/><text x="64" y="198.5" font-size="12" font-weight="700" text-anchor="middle" fill="#22D3EE">2</text>
+<line x1="64" y1="143.0" x2="64" y2="181.0" stroke="#1E293B" stroke-width="2"/>
+<g><rect x="88" y="232" width="430" height="52" rx="10" fill="#0D1424" stroke="#22D3EE" stroke-opacity="0.55"/><rect x="88" y="242" width="3" height="32" rx="1.5" fill="#22D3EE"/><text x="106" y="255.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Normalization</text><text x="106" y="274.0" font-size="12.5" fill="#94A3B8" class="m">NFC · lower-case grammar only</text><rect x="88" y="232" width="430" height="52" rx="10" fill="none" stroke="#22D3EE" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.150;0.170;0.225;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="258.0" r="13" fill="#070B14" stroke="#22D3EE"/><text x="64" y="262.5" font-size="12" font-weight="700" text-anchor="middle" fill="#22D3EE">3</text>
+<line x1="64" y1="207.0" x2="64" y2="245.0" stroke="#1E293B" stroke-width="2"/>
+<g><rect x="88" y="296" width="430" height="52" rx="10" fill="#0D1424" stroke="#8B5CF6" stroke-opacity="0.55"/><rect x="88" y="306" width="3" height="32" rx="1.5" fill="#8B5CF6"/><text x="106" y="319.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Outcome + stop extraction</text><text x="106" y="338.0" font-size="12.5" fill="#94A3B8" class="m">decision · reason · freeze · stop</text><rect x="88" y="296" width="430" height="52" rx="10" fill="none" stroke="#8B5CF6" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.225;0.245;0.300;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="322.0" r="13" fill="#070B14" stroke="#8B5CF6"/><text x="64" y="326.5" font-size="12" font-weight="700" text-anchor="middle" fill="#8B5CF6">4</text>
+<line x1="64" y1="271.0" x2="64" y2="309.0" stroke="#1E293B" stroke-width="2"/>
+<g><rect x="88" y="360" width="430" height="52" rx="10" fill="#0D1424" stroke="#8B5CF6" stroke-opacity="0.55"/><rect x="88" y="370" width="3" height="32" rx="1.5" fill="#8B5CF6"/><text x="106" y="383.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Protected grammar tokens</text><text x="106" y="402.0" font-size="12.5" fill="#94A3B8" class="m">lists · bands · '(and this one)'</text><rect x="88" y="360" width="430" height="52" rx="10" fill="none" stroke="#8B5CF6" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.300;0.320;0.375;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="386.0" r="13" fill="#070B14" stroke="#8B5CF6"/><text x="64" y="390.5" font-size="12" font-weight="700" text-anchor="middle" fill="#8B5CF6">5</text>
+<line x1="64" y1="335.0" x2="64" y2="373.0" stroke="#1E293B" stroke-width="2"/>
+<g><rect x="88" y="424" width="430" height="52" rx="10" fill="#0D1424" stroke="#8B5CF6" stroke-opacity="0.55"/><rect x="88" y="434" width="3" height="32" rx="1.5" fill="#8B5CF6"/><text x="106" y="447.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Recursive-descent parsing</text><text x="106" y="466.0" font-size="12.5" fill="#94A3B8" class="m">all · any · not · both · either</text><rect x="88" y="424" width="430" height="52" rx="10" fill="none" stroke="#8B5CF6" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.375;0.395;0.450;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="450.0" r="13" fill="#070B14" stroke="#8B5CF6"/><text x="64" y="454.5" font-size="12" font-weight="700" text-anchor="middle" fill="#8B5CF6">6</text>
+<line x1="64" y1="399.0" x2="64" y2="437.0" stroke="#1E293B" stroke-width="2"/>
+<g><rect x="88" y="488" width="430" height="52" rx="10" fill="#0D1424" stroke="#8B5CF6" stroke-opacity="0.55"/><rect x="88" y="498" width="3" height="32" rx="1.5" fill="#8B5CF6"/><text x="106" y="511.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Semantic keyword grounding</text><text x="106" y="530.0" font-size="12.5" fill="#94A3B8" class="m">49 features · 8 built-ins · 36 fields</text><rect x="88" y="488" width="430" height="52" rx="10" fill="none" stroke="#8B5CF6" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.450;0.470;0.525;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="514.0" r="13" fill="#070B14" stroke="#8B5CF6"/><text x="64" y="518.5" font-size="12" font-weight="700" text-anchor="middle" fill="#8B5CF6">7</text>
+<line x1="64" y1="463.0" x2="64" y2="501.0" stroke="#1E293B" stroke-width="2"/>
+<g><rect x="88" y="552" width="430" height="52" rx="10" fill="#0D1424" stroke="#8B5CF6" stroke-opacity="0.55"/><rect x="88" y="562" width="3" height="32" rx="1.5" fill="#8B5CF6"/><text x="106" y="575.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Typed AST validation</text><text x="106" y="594.0" font-size="12.5" fill="#94A3B8" class="m">compile_rules: ops, types, metadata</text><rect x="88" y="552" width="430" height="52" rx="10" fill="none" stroke="#8B5CF6" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.525;0.545;0.600;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="578.0" r="13" fill="#070B14" stroke="#8B5CF6"/><text x="64" y="582.5" font-size="12" font-weight="700" text-anchor="middle" fill="#8B5CF6">8</text>
+<line x1="64" y1="527.0" x2="64" y2="565.0" stroke="#1E293B" stroke-width="2"/>
+<g><rect x="88" y="616" width="430" height="52" rx="10" fill="#0D1424" stroke="#22D3EE" stroke-opacity="0.55"/><rect x="88" y="626" width="3" height="32" rx="1.5" fill="#22D3EE"/><text x="106" y="639.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Versioned compilation cache</text><text x="106" y="658.0" font-size="12.5" fill="#94A3B8" class="m">lru_cache(text, compiler version)</text><rect x="88" y="616" width="430" height="52" rx="10" fill="none" stroke="#22D3EE" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.600;0.620;0.675;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="642.0" r="13" fill="#070B14" stroke="#22D3EE"/><text x="64" y="646.5" font-size="12" font-weight="700" text-anchor="middle" fill="#22D3EE">9</text>
+<line x1="64" y1="591.0" x2="64" y2="629.0" stroke="#1E293B" stroke-width="2"/>
+<g><rect x="88" y="680" width="430" height="52" rx="10" fill="#0D1424" stroke="#22D3EE" stroke-opacity="0.55"/><rect x="88" y="690" width="3" height="32" rx="1.5" fill="#22D3EE"/><text x="106" y="703.0" font-size="15.5" font-weight="600" fill="#F1F5F9">Active ruleset</text><text x="106" y="722.0" font-size="12.5" fill="#94A3B8" class="m">sorted by priority, then rule id</text><rect x="88" y="680" width="430" height="52" rx="10" fill="none" stroke="#22D3EE" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.675;0.695;0.750;1" dur="12.0s" repeatCount="indefinite"/></rect></g>
+<circle cx="64" cy="706.0" r="13" fill="#070B14" stroke="#22D3EE"/><text x="64" y="710.5" font-size="12" font-weight="700" text-anchor="middle" fill="#22D3EE">10</text>
+<line x1="64" y1="655.0" x2="64" y2="693.0" stroke="#1E293B" stroke-width="2"/>
+<rect x="540" y="104" width="692" height="372" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<text x="560" y="132" font-size="12" letter-spacing="2" fill="#22D3EE" font-weight="600">EXAMPLE · R-ATO-1 · PRIORITY 10</text>
+<text x="560" y="160" font-size="13.5" fill="#F1F5F9" class="m">"If the customer had a SIM swap 30 minutes ago or less, and</text>
+<text x="560" y="180" font-size="13.5" fill="#F1F5F9" class="m"> either the payee is new or the memo contains any of</text>
+<text x="560" y="200" font-size="13.5" fill="#F1F5F9" class="m"> “urgent”, “gift”, ignoring case, decline it as an account</text>
+<text x="560" y="220" font-size="13.5" fill="#F1F5F9" class="m"> takeover, freeze the account, and don't check any further rules."</text>
+<line x1="560" y1="252" x2="1212" y2="252" stroke="#1E293B"/>
+<g><animate attributeName="opacity" values="0.15;0.15;1;1;0.15" keyTimes="0;0.080;0.130;0.93;1" dur="12.0s" repeatCount="indefinite"/><text x="560" y="282" font-size="14" class="m"><tspan fill="#64748B">when </tspan><tspan fill="#22D3EE">all</tspan></text></g>
+<g><animate attributeName="opacity" values="0.15;0.15;1;1;0.15" keyTimes="0;0.166;0.216;0.93;1" dur="12.0s" repeatCount="indefinite"/><text x="590" y="309" font-size="14" class="m"><tspan fill="#64748B">├─ </tspan><tspan fill="#8B5CF6">f.mins_since_sim_swap  lte  30</tspan></text><text x="1212" y="309" font-size="11.5" text-anchor="end" fill="#94A3B8">history feature · int</text></g>
+<g><animate attributeName="opacity" values="0.15;0.15;1;1;0.15" keyTimes="0;0.251;0.301;0.93;1" dur="12.0s" repeatCount="indefinite"/><text x="590" y="336" font-size="14" class="m"><tspan fill="#64748B">└─ </tspan><tspan fill="#22D3EE">any</tspan></text></g>
+<g><animate attributeName="opacity" values="0.15;0.15;1;1;0.15" keyTimes="0;0.337;0.387;0.93;1" dur="12.0s" repeatCount="indefinite"/><text x="620" y="363" font-size="14" class="m"><tspan fill="#64748B">├─ </tspan><tspan fill="#60A5FA">counterparty.is_new  eq  true</tspan></text><text x="1212" y="363" font-size="11.5" text-anchor="end" fill="#94A3B8">transfer fact · bool</text></g>
+<g><animate attributeName="opacity" values="0.15;0.15;1;1;0.15" keyTimes="0;0.423;0.473;0.93;1" dur="12.0s" repeatCount="indefinite"/><text x="620" y="390" font-size="14" class="m"><tspan fill="#64748B">└─ </tspan><tspan fill="#60A5FA">event.memo  contains_any  ["urgent","gift"]</tspan></text><text x="1212" y="390" font-size="11.5" text-anchor="end" fill="#94A3B8">quoted literals kept</text></g>
+<g><animate attributeName="opacity" values="0.15;0.15;1;1;0.15" keyTimes="0;0.509;0.559;0.93;1" dur="12.0s" repeatCount="indefinite"/><text x="560" y="417" font-size="14" class="m"><tspan fill="#64748B">then </tspan><tspan fill="#F43F5E">DECLINE · ACCOUNT_TAKEOVER · freeze=true</tspan></text></g>
+<g><animate attributeName="opacity" values="0.15;0.15;1;1;0.15" keyTimes="0;0.594;0.644;0.93;1" dur="12.0s" repeatCount="indefinite"/><text x="560" y="444" font-size="14" class="m"><tspan fill="#64748B">stop </tspan><tspan fill="#FBBF24">true  → later rules are not evaluated</tspan></text></g>
+<rect x="540" y="496" width="692" height="236" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<text x="560" y="524" font-size="12" letter-spacing="2" fill="#22D3EE" font-weight="600">GROUNDING AGAINST THE CLOSED KEYWORD REGISTRY</text>
+<text x="560" y="554" font-size="12.5" fill="#94A3B8" class="m">“more than 20000 Taka in earlier transfers, MFS</text>
+<text x="1212" y="554" font-size="12.5" text-anchor="end" fill="#8B5CF6" class="m">→ f.out_sum_30m  gt  20000</text>
+<text x="1212" y="569" font-size="11" text-anchor="end" fill="#64748B">monetary sum</text>
+<text x="560" y="588" font-size="12.5" fill="#94A3B8" class="m"> cash-outs, … in the 30 minutes before this event”</text>
+<text x="560" y="622" font-size="12.5" fill="#94A3B8" class="m">“largest card payment … 120 minutes … (and this one)”</text>
+<text x="1212" y="622" font-size="12.5" text-anchor="end" fill="#8B5CF6" class="m">→ f.card_max_120m</text>
+<text x="1212" y="637" font-size="11" text-anchor="end" fill="#64748B">current event included</text>
+<text x="560" y="656" font-size="12.5" fill="#94A3B8" class="m">“the amount is the string "7000"”</text>
+<text x="1212" y="656" font-size="12.5" text-anchor="end" fill="#8B5CF6" class="m">→ event.amount  eq  "7000"</text>
+<text x="1212" y="671" font-size="11" text-anchor="end" fill="#64748B">strict type: never equal</text>
+<text x="560" y="690" font-size="12.5" fill="#94A3B8" class="m">“the customer’s risk score is more than 80”</text>
+<text x="1212" y="690" font-size="12.5" text-anchor="end" fill="#8B5CF6" class="m">→ undefined.*  →  missing</text>
+<text x="1212" y="705" font-size="11" text-anchor="end" fill="#64748B">unknown fact → false</text>
+<rect x="48" y="812" width="1184" height="84" rx="14" fill="#F43F5E" fill-opacity="0.07" stroke="#F43F5E" stroke-opacity="0.5"/>
+<text x="68" y="842" font-size="12" letter-spacing="2" fill="#F43F5E" font-weight="700">FAILURE PATH</text>
+<text x="68" y="868" font-size="13.5" fill="#F1F5F9" class="m">"Hold it as card testing if the transfer goes over the moon."</text>
+<text x="590" y="868" font-size="13.5" fill="#94A3B8" class="m">→ CompilationError</text>
+<text x="1212" y="868" font-size="13.5" text-anchor="end" fill="#F43F5E" class="m">→ 422 {"error":"COMPILATION_FAILED"}</text>
+<text x="68" y="888" font-size="12" fill="#94A3B8">The whole ruleset is rejected; a failed update keeps the previous rules, and the 422 is cached for replays of that seq.</text>
+<circle r="3.6" fill="#22D3EE" filter="url(#glow)" opacity="0.95"><animateMotion dur="9.0s" begin="0s" repeatCount="indefinite" path="M64 104 V732"/></circle>
+</svg>

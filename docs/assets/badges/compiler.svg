@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="173" height="22" viewBox="0 0 173 22" role="img" aria-label="compiler: deterministic">
+<title>compiler: deterministic</title>
+<rect width="173" height="22" rx="5" fill="#0D1424"/><rect x="70" width="103" height="22" rx="5" fill="#8B5CF6" fill-opacity="0.16"/>
+<rect x="0.5" y="0.5" width="172" height="21" rx="4.5" fill="none" stroke="#8B5CF6" stroke-opacity="0.55"/>
+<text x="35.0" y="15" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#94A3B8">compiler</text>
+<text x="121.5" y="15" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#8B5CF6">deterministic</text>
+</svg>

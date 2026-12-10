@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600" role="img" aria-labelledby="t d">
+<title id="t">Night Watch verification dashboard</title>
+<desc id="d">612 tests and 287 subtests passed with no failures or skips. 379 of 379 compiler cases match exactly and semantically (P03 249, P05 90, P06.1 40). 18 of 18 keyword-compliance tests, 49 history features, 36 event fields, 8 built-in facts, and 7 of 7 official Night 0 deliveries. These are repository tests, not official grader scores.</desc>
+<defs>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1E293B" stroke-width="0.6" opacity="0.55"/></pattern>
+<linearGradient id="bgfade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070B14"/><stop offset="1" stop-color="#0D1424"/></linearGradient>
+<linearGradient id="brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker>
+
+</defs>
+<style>
+text{font-family:Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif} .m{font-family:'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important} }
+</style>
+<rect width="1280" height="600" rx="18" fill="url(#bgfade)"/>
+<rect width="1280" height="600" rx="18" fill="url(#grid)"/>
+<rect x="0.5" y="0.5" width="1279" height="599" rx="18" fill="none" stroke="#1E293B"/>
+<text x="48" y="34" font-size="13" letter-spacing="3" fill="#22D3EE" font-weight="600">NIGHT WATCH · VERIFICATION</text><text x="48" y="62" font-size="26" font-weight="700" fill="#F1F5F9">Measured evidence — local candidate a721c24, all four audit gates enabled</text>
+<rect x="48" y="104" width="278" height="132" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<circle cx="304" cy="126" r="5" fill="#34D399"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/></circle>
+<text x="68" y="160" font-size="36" font-weight="800" fill="#F1F5F9" class="m">612</text>
+<text x="68" y="186" font-size="14.5" font-weight="600" fill="#22D3EE">tests passed</text>
+<text x="68" y="206" font-size="12" fill="#94A3B8">0 failed · 0 skipped</text>
+<rect x="68" y="218" width="238" height="5" rx="2.5" fill="#070B14"/>
+<rect x="68" y="218" width="238" height="5" rx="2.5" fill="#22D3EE"><animate attributeName="width" from="0" to="238" dur="1.20s" fill="freeze"/></rect>
+<rect x="346" y="104" width="278" height="132" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<circle cx="602" cy="126" r="5" fill="#34D399"><animate attributeName="opacity" values="1;0.3;1" dur="2.0s" repeatCount="indefinite"/></circle>
+<text x="366" y="160" font-size="36" font-weight="800" fill="#F1F5F9" class="m">287</text>
+<text x="366" y="186" font-size="14.5" font-weight="600" fill="#22D3EE">subtests passed</text>
+<text x="366" y="206" font-size="12" fill="#94A3B8">part of the same run</text>
+<rect x="366" y="218" width="238" height="5" rx="2.5" fill="#070B14"/>
+<rect x="366" y="218" width="238" height="5" rx="2.5" fill="#22D3EE"><animate attributeName="width" from="0" to="238" dur="1.32s" fill="freeze"/></rect>
+<rect x="644" y="104" width="278" height="132" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<circle cx="900" cy="126" r="5" fill="#34D399"><animate attributeName="opacity" values="1;0.3;1" dur="2.2s" repeatCount="indefinite"/></circle>
+<text x="664" y="160" font-size="36" font-weight="800" fill="#F1F5F9" class="m">379/379</text>
+<text x="664" y="186" font-size="14.5" font-weight="600" fill="#8B5CF6">compiler cases</text>
+<text x="664" y="206" font-size="12" fill="#94A3B8">exact AST and semantic</text>
+<rect x="664" y="218" width="238" height="5" rx="2.5" fill="#070B14"/>
+<rect x="664" y="218" width="238" height="5" rx="2.5" fill="#8B5CF6"><animate attributeName="width" from="0" to="238" dur="1.44s" fill="freeze"/></rect>
+<rect x="942" y="104" width="278" height="132" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<circle cx="1198" cy="126" r="5" fill="#34D399"><animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite"/></circle>
+<text x="962" y="160" font-size="36" font-weight="800" fill="#F1F5F9" class="m">18/18</text>
+<text x="962" y="186" font-size="14.5" font-weight="600" fill="#8B5CF6">keyword-compliance tests</text>
+<text x="962" y="206" font-size="12" fill="#94A3B8">final hotfix regressions</text>
+<rect x="962" y="218" width="238" height="5" rx="2.5" fill="#070B14"/>
+<rect x="962" y="218" width="238" height="5" rx="2.5" fill="#8B5CF6"><animate attributeName="width" from="0" to="238" dur="1.56s" fill="freeze"/></rect>
+<rect x="48" y="256" width="278" height="132" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<circle cx="304" cy="278" r="5" fill="#34D399"><animate attributeName="opacity" values="1;0.3;1" dur="2.6s" repeatCount="indefinite"/></circle>
+<text x="68" y="312" font-size="36" font-weight="800" fill="#F1F5F9" class="m">49</text>
+<text x="68" y="338" font-size="14.5" font-weight="600" fill="#60A5FA">history features</text>
+<text x="68" y="358" font-size="12" fill="#94A3B8">registry = keyword table</text>
+<rect x="68" y="370" width="238" height="5" rx="2.5" fill="#070B14"/>
+<rect x="68" y="370" width="238" height="5" rx="2.5" fill="#60A5FA"><animate attributeName="width" from="0" to="238" dur="1.68s" fill="freeze"/></rect>
+<rect x="346" y="256" width="278" height="132" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<circle cx="602" cy="278" r="5" fill="#34D399"><animate attributeName="opacity" values="1;0.3;1" dur="2.8s" repeatCount="indefinite"/></circle>
+<text x="366" y="312" font-size="36" font-weight="800" fill="#F1F5F9" class="m">36</text>
+<text x="366" y="338" font-size="14.5" font-weight="600" fill="#60A5FA">event fields</text>
+<text x="366" y="358" font-size="12" fill="#94A3B8">all grounded and tested</text>
+<rect x="366" y="370" width="238" height="5" rx="2.5" fill="#070B14"/>
+<rect x="366" y="370" width="238" height="5" rx="2.5" fill="#60A5FA"><animate attributeName="width" from="0" to="238" dur="1.80s" fill="freeze"/></rect>
+<rect x="644" y="256" width="278" height="132" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<circle cx="900" cy="278" r="5" fill="#34D399"><animate attributeName="opacity" values="1;0.3;1" dur="3.0s" repeatCount="indefinite"/></circle>
+<text x="664" y="312" font-size="36" font-weight="800" fill="#F1F5F9" class="m">8</text>
+<text x="664" y="338" font-size="14.5" font-weight="600" fill="#60A5FA">built-in facts</text>
+<text x="664" y="358" font-size="12" fill="#94A3B8">balance · hour · geo · payee</text>
+<rect x="664" y="370" width="238" height="5" rx="2.5" fill="#070B14"/>
+<rect x="664" y="370" width="238" height="5" rx="2.5" fill="#60A5FA"><animate attributeName="width" from="0" to="238" dur="1.92s" fill="freeze"/></rect>
+<rect x="942" y="256" width="278" height="132" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<circle cx="1198" cy="278" r="5" fill="#34D399"><animate attributeName="opacity" values="1;0.3;1" dur="3.2s" repeatCount="indefinite"/></circle>
+<text x="962" y="312" font-size="36" font-weight="800" fill="#F1F5F9" class="m">7/7</text>
+<text x="962" y="338" font-size="14.5" font-weight="600" fill="#34D399">Night 0 deliveries</text>
+<text x="962" y="358" font-size="12" fill="#94A3B8">official replay, every graded field</text>
+<rect x="962" y="370" width="238" height="5" rx="2.5" fill="#070B14"/>
+<rect x="962" y="370" width="238" height="5" rx="2.5" fill="#34D399"><animate attributeName="width" from="0" to="238" dur="2.04s" fill="freeze"/></rect>
+<rect x="48" y="414" width="1184" height="104" rx="14" fill="#0D1424" stroke="#1E293B"/>
+<text x="68" y="442" font-size="12" letter-spacing="2" fill="#22D3EE" font-weight="600">COMPILER CORPORA (EXACT AST = SEMANTIC)</text>
+<rect x="68" y="458" width="748" height="16" rx="4" fill="#8B5CF6" fill-opacity="0.8"/>
+<text x="68" y="496" font-size="12.5" fill="#94A3B8">P03 frozen gold · 249/249</text>
+<rect x="820" y="458" width="268" height="16" rx="4" fill="#22D3EE" fill-opacity="0.8"/>
+<text x="820" y="496" font-size="12.5" fill="#94A3B8">P05 blind · 90/90</text>
+<rect x="1091" y="458" width="117" height="16" rx="4" fill="#34D399" fill-opacity="0.8"/>
+<text x="1091" y="496" font-size="12.5" fill="#94A3B8">P06.1 fresh · 40/40</text>
+<text x="48" y="556" font-size="12.5" fill="#94A3B8">Also passing in the gated run: tests/max_score_audit re-executes the P06.1 randomized suite (1,484 operations, first measured on 5f70509).</text>
+<text x="48" y="576" font-size="12" fill="#64748B" class="m">Repository tests, not official hidden-grader scores. Overlapping counts are not summed.</text>
+</svg>
