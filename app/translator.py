@@ -18,7 +18,7 @@ from .models import (
     All, AnyOf, Compare, CompiledRuleset, Condition, Not, Outcome, Rule, SpokenRuleset, Value,
 )
 
-COMPILER_VERSION = "p06.2.1"
+COMPILER_VERSION = "p06.5"
 OPEN, CLOSE = "⟦", "⟧"  # ⟦ ⟧ placeholder brackets; rejected in raw text outside quotes
 
 
@@ -367,6 +367,7 @@ def protect(text: str, store: Store) -> str:
     text = re.sub(r"\bor (more|greater|higher|above|over|later|older|less|fewer|lower|below|under|earlier|younger)\b",
                   r"or_\1", text)
     text = re.sub(r"\b(?:missing or null|null or missing)\b", "missing_or_null", text)
+    text = re.sub(r"\bcity(?: or |/)district\b|\bdistrict(?: or |/)city\b", "city_district", text)
     text = re.sub(
         r"(?<![\w-])(?:(18)\s*(?:-|to)\s*(25)|(26)\s*(?:-|to)\s*(35)|(36)\s*(?:-|to)\s*(45)|(46)\s*(?:-|to)\s*(59))(?![\w-])",
         lambda m: store.put("b", "-".join(g for g in m.groups() if g)), text,
@@ -793,6 +794,7 @@ INCLUDE = re.compile(
     r"(?<!not )\b(?:including|counting|plus|together with|along with|as well as|inclusive of)\s+(?:this|the current|the present)\b"
     r"|\b(?:this|the current|the present) (?:one|event|transfer|payment)(?: itself)?(?: also)? (?:is )?(?:included|counts|counted)\b"
     r"|\bcurrent (?:one|event|transfer|payment) (?:also )?(?:counts|included)\b"
+    r"|\(\s*(?:and|plus|including) (?:this|the current|the present) (?:one|event|transfer|payment|cash-? ?out|card payment)\s*\)"
 )
 EXCLUDE = re.compile(
     r"\bnot (?:counting|including)\b|\bexcluding\b|\b(?:this|the current) (?:one|event|transfer|payment) "
@@ -929,7 +931,7 @@ EVENT_FIELD_RULES: list[tuple[str, str]] = [
     ("counterparty.first_seen_days", r"^(?=.*\bdays?\b)(?=.*(?:first (?:paid|sent|transferred|paying)|first[-_ ]seen))"),
 ]
 FIRST_SEEN = re.compile(r"\bfirst (?:paid|sent|transferred)|\bfirst[-_ ]seen|\bfirst payment date")
-HOME_LOCATION = re.compile(r"\bhome\b|\busual (?:city|district|location|place|area|town)\b")
+HOME_LOCATION = re.compile(r"\bhome\b|\busual (?:city_district|city|district|location|place|area|town)\b")
 LOCATION_RELATION = re.compile(
     r"\b(?:in|at|from|outside|away|elsewhere|originat(?:es?|ed)|comes? from|matches?|differs? from|other than|not the)\b"
 )
@@ -953,14 +955,16 @@ LATE_RULES: list[tuple[str, str]] = [
     ("txn.amount_pct_of_monthly_avg", r"percent|percentage|%|\bpct\b|per ?cent"),
     ("event.customer.avg_monthly_out", r"average monthly|monthly average|avg[_ ]monthly|usual monthly|monthly outgoing"),
     ("txn.hour", r"\bhour\b|o'?clock|\bclock\b|time of day"),
-    ("event.customer.account_age_days", r"account (?:was )?(?:opened|created)|account age|account_age|days old|age of (?:the|their) account|opened"),
-    ("event.customer.last_active_days", r"last active|inactive|dormant|last_active|last used|active before"),
+    ("event.customer.account_age_days", r"account (?:was )?(?:opened|created)|account age|account_age|days old|age of (?:the|their) account|opened|\baccount(?:'s)? age\b|\bage in days\b"),
+    ("event.customer.last_active_days", r"last active|last activity|inactive|dormant|last_active|last used|active before"),
     ("event.account_id", r"^(?:(?:the |this )?customer's |(?:the |this )?event's |the |this |their |its )?"
      r"(?:own account|account (?:id|number)|(?:sending|source) account(?: id| number)?|account it came from)$"),
     ("event.customer.segment", r"\bsegment\b|students?\b|\bsalaried\b|\bbusiness\b|\belderly\b|\bexpat|\bgeneral\b"),
     ("event.customer.age_band", rf"\bage band\b|\baged?\b|\bage group\b|{OPEN}b\d+{CLOSE}"),
     ("event.rail", r"\brails?\b|\bnpsb\b|\bbeftn\b|\brtgs\b|\binternal\b"),
     ("event.memo", r"\bmemo\b|\bnote\b|\bwrote\b|message|free text"),
+    ("event.beneficiary.bank", r"^(?=.*\bsaved\b)(?=.*\bbank\b)"),
+    ("event.beneficiary.name", r"^(?=.*\bsaved\b)(?=.*\bname\b)"),
     ("event.counterparty.bank", rf"^(?=.*{PAYEE})(?=.*\bbank\b)"),
     ("event.counterparty.name", rf"^(?=.*{PAYEE})(?=.*\bname\b)"),
     ("event.counterparty.account_id", r"^(?:the |this |that )?(?:payee|counterparty|recipient|receiving account)"
