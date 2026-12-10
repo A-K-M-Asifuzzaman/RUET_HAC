@@ -6,8 +6,9 @@ import json
 
 from fastapi import FastAPI, Request, Response
 
-from .compiler import Compiler, UnavailableCompiler
+from .compiler import Compiler
 from .session import Coordinator
+from .translator import RuleCompiler
 from .validation import InvalidEvent, validate
 
 
@@ -20,7 +21,7 @@ def reject_constant(value: str) -> None:
 
 
 def create_app(compiler: Compiler | None = None) -> FastAPI:
-    coordinator = Coordinator(compiler if compiler is not None else UnavailableCompiler())
+    coordinator = Coordinator(compiler if compiler is not None else RuleCompiler())
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
