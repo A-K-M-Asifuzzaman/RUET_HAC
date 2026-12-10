@@ -1,0 +1,170 @@
+{
+  "frozen_p05_sha256": "f09fc4f7e598bbf5bce25c4d4d67ced037b55715a51284dc5dc87527aa3adaad",
+  "total": 90,
+  "exact_pass": 86,
+  "semantic_pass": 86,
+  "compile_errors": 0,
+  "sem_equiv_non_exact_count": 0,
+  "sem_equiv_non_exact": [],
+  "by_section": {
+    "A_features": {
+      "total": 24,
+      "exact": 22,
+      "semantic": 22
+    },
+    "B_nesting": {
+      "total": 16,
+      "exact": 16,
+      "semantic": 16
+    },
+    "C_types_values": {
+      "total": 18,
+      "exact": 18,
+      "semantic": 18
+    },
+    "D_grounding": {
+      "total": 16,
+      "exact": 15,
+      "semantic": 15
+    },
+    "E_outcomes": {
+      "total": 16,
+      "exact": 15,
+      "semantic": 15
+    }
+  },
+  "failures": [
+    {
+      "id": "A-01",
+      "section": "A_features",
+      "text": "If the combined Taka of earlier transfers from the same account to payees the customer had never paid before in the 90 minutes before this event is 85000 Taka or more, decline it as a social engineering scam, and don't check any further rules.",
+      "expected": {
+        "when": {
+          "fact": "f.out_new_sum_90m",
+          "op": "gte",
+          "value": 85000
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "fact": "undefined.sum_transfer_newpayee_90m",
+          "op": "gte",
+          "value": 85000
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "SOCIAL_ENGINEERING_SCAM",
+          "freeze": false
+        },
+        "stop": true
+      },
+      "reason": "echoed facts mismatch: expected=['f.out_new_sum_90m'], actual=[]",
+      "notes": ""
+    },
+    {
+      "id": "A-05",
+      "section": "A_features",
+      "text": "If the same device made no more than 2 earlier transfers or MFS cash-outs worth at least 10000 Taka in the 60 minutes before this event, approve it with no fraud reason, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "f.dev_big_60m",
+          "op": "lte",
+          "value": 2
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "undefined.sum_mfs_cashout_transfer_big_60m",
+          "op": "lte",
+          "value": 2
+        },
+        "then": {
+          "decision": "APPROVE",
+          "reason": "NONE",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "echoed facts mismatch: expected=['f.dev_big_60m'], actual=[]",
+      "notes": ""
+    },
+    {
+      "id": "D-10",
+      "section": "D_grounding",
+      "text": "If the account's daily limit is less than 50000 Taka, hold it for the analysts as mule activity, and keep checking the rest.",
+      "expected": {
+        "when": {
+          "fact": "__UNDEFINED__",
+          "op": "lt",
+          "value": 50000
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "actual": {
+        "when": {
+          "fact": "event.amount",
+          "op": "lt",
+          "value": 50000
+        },
+        "then": {
+          "decision": "HOLD",
+          "reason": "MULE_ACTIVITY",
+          "freeze": false
+        },
+        "stop": false
+      },
+      "reason": "undefined fact mapped to registered keyword(s): ['event.amount']",
+      "notes": "Unknown account attribute must stay undefined"
+    },
+    {
+      "id": "E-03",
+      "section": "E_outcomes",
+      "text": "Decline it as card testing. Freeze the account. Don't check any further rules. This applies when the same card has 5 or more earlier card payments in the 5 minutes before this event.",
+      "expected": {
+        "when": {
+          "fact": "f.card_cnt_5m",
+          "op": "gte",
+          "value": 5
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "CARD_TESTING",
+          "freeze": true
+        },
+        "stop": true
+      },
+      "actual": {
+        "when": {
+          "fact": "undefined.count_card_txn_all_5m",
+          "op": "gte",
+          "value": 5
+        },
+        "then": {
+          "decision": "DECLINE",
+          "reason": "CARD_TESTING",
+          "freeze": true
+        },
+        "stop": true
+      },
+      "reason": "echoed facts mismatch: expected=['f.card_cnt_5m'], actual=[]",
+      "notes": "Outcome, freeze, stop, and condition split across 4 sentences"
+    }
+  ]
+}
