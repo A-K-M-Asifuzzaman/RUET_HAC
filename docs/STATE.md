@@ -1,24 +1,23 @@
-# P01 handoff
+# P02 handoff
 
-The deterministic API, per-session sequencer, ledger, feature registry, and interpreter are implemented. The repository was empty when inspected and GitHub recorded its creation at 6:06:27 PM on December 10, 2026, Bangladesh time. The release time was 6:00 PM.
+The production spoken-rule compiler is `app/translator.py:RuleCompiler`, the default in `app.main.create_app()`. P01 interfaces are unchanged. `Compiler` injection still works for deterministic tests, and `UnavailableCompiler` remains for reference only.
 
-## Compiler interface for P02
+## Status
 
-Implement `app.compiler.Compiler` and wire it through `app.main.create_app(compiler=...)`. The interface is asynchronous so translation for one night can wait independently. Keep the translation adapter within the event's 8-second HTTP budget.
+- Night 0 passes all graded fields both through ASGI (`NIGHT_WATCH_REPLAY_NIGHT0=1 python -m pytest -q tests/test_night0.py`) and against a live single-worker Uvicorn over TCP.
+- The three Night 0 texts compile to exactly the authoritative AST of Rule Language §1.7.
+- The full suite has 74 passed, 1 skipped, and 287 subtests. That includes 124 gold conditions in 2 outcome templates, 55 held-out paraphrases (round 1 first run 34/35, round 2 first run 20/20), and production HTTP tests.
+- Compilation is deterministic and local, with sub-millisecond median per rule and a 53 ms worst case on adversarial 20,000-character input. There are no external calls or credentials, and no LLM fallback.
 
-```python
-async def compile(self, ruleset: SpokenRuleset) -> CompiledRuleset:
-    ...
-```
+## P01 changes
 
-Input is the whole typed wire ruleset with version, supplied default, and each rule's ID, priority, enabled status and text. Return `CompiledRuleset(default=Outcome(decision, reason), rules=(...))` with one `Rule(id, priority, enabled, when, then, stop)` for each input rule. Preserve IDs, priorities, enabled flags, and the supplied default. `then` is `Outcome(decision, reason, freeze=False)`. Construct the condition with `Compare(fact, op, value=None)`, `All(tuple_of_children)`, `AnyOf(tuple_of_children)`, and `Not(child)`. These types are in `app.models`. Facts use the official keyword strings. Unknown fact names may be preserved and evaluate as missing. Raise `CompilationError` when a full translation cannot be returned.
+Only `app/main.py` changed: the default compiler is now `RuleCompiler`. No P01 defect was found. Conflicting-decision and repeated-reason policies are untouched.
 
-The engine validates metadata and AST structure before installation. Compiler failures are replayable 422 responses. The start fallback installs only the supplied default. An update failure preserves the current ruleset. The compiler receives a private copy of input. Test adapters live under `tests/`.
+## Suggested independent verification
 
-## Verification and follow-up
+1. Write paraphrases of every keyword in other wording and compare the ASTs with `translate()`.
+2. Probe `in`/`not_in` lists of enum words, nested `not` over counted lists, and outcome-in-the-middle sentences.
+3. Feed texts where a feature description contains comparison-like constants, such as `dev_big_60m` and `small_card_10m`.
+4. Run a multi-night load test through Uvicorn with bursts of 30 concurrent compilations.
 
-The Python 3.11 suite passed 56 tests and 28 subtests with one skipped official replay. The expanded PDF feature list matched all 49 registry entries. A local single-worker Uvicorn smoke passed health, start, and transfer. With the official replay explicitly enabled, the current app returns the expected P01 compilation failure on the first delivery.
-
-Run `python -m pytest -q` for the deterministic and HTTP suite. Use the official Night 0 manifest with `NIGHT_WATCH_REPLAY_NIGHT0=1 python -m pytest -q tests/test_night0.py` after wiring the P02 adapter. See [README](../README.md) for configuration and [SPEC](SPEC.md) for unresolved semantics.
-
-P02 owns spoken-rule translation and its verification. Production Night 0 is blocked until the compiler is wired. Deployment and competition submission are later tasks.
+See the README sections on the compiler, evidence, and limitations.
